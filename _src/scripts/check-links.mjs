@@ -6,8 +6,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = resolve(SRC, '..');
 const SKIP_DIRS = new Set(['_src', 'node_modules', '.git']);
+// Links that start with "/" (only the 404 page uses them) must start with the site's own path.
+const BASE = new URL(JSON.parse(readFileSync(join(SRC, 'site.config.json'), 'utf8')).siteUrl).pathname.replace(/\/?$/, '/');
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -41,8 +44,13 @@ for (const file of pages) {
     const [pathPart, hash] = ref.split('#');
     const path = pathPart.split('?')[0];
     let target = file;
+    if (path.startsWith('/') && !path.startsWith(BASE)) {
+      problems.push(`${rel}: absolute link outside ${BASE}: ${ref}`);
+      continue;
+    }
     if (path) {
-      target = resolve(dirname(file), decodeURIComponent(path));
+      const decoded = decodeURIComponent(path);
+      target = path.startsWith('/') ? resolve(OUT, decoded.slice(BASE.length)) : resolve(dirname(file), decoded);
       if (!target.startsWith(OUT)) {
         problems.push(`${rel}: link leaves the site: ${ref}`);
         continue;

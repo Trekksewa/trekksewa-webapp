@@ -172,8 +172,8 @@ const shared = { config, assets, content };
 const pages = allPages(shared);
 const sitemap = [];
 const rendered = [];
-for (const { path, render } of pages) {
-  const ctx = makeCtx(path, shared);
+for (const { path, render, absolute } of pages) {
+  const ctx = makeCtx(path, shared, { absolute });
   const page = render(ctx);
   const file = path.endsWith('.html') ? path : `${path}index.html`;
   rendered.push({ file, root: ctx.root, html: layout(ctx, page) });

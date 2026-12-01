@@ -1,0 +1,38 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: _src
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: _src/package-lock.json
+      - run: npm ci
+      - name: Validate content, run tests, build, check links
+        run: npm run check
+      - name: Committed site matches the source
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short | head -40
+            echo "::error::The committed site is out of date with _src. Run 'npm run build' in _src and commit the result."
+            exit 1
+          fi

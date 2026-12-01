@@ -80,10 +80,16 @@ const FOOTER = [
   },
 ];
 
-/** Relative-URL helper for a page at `path` (e.g. "treks/everest-base-camp/"). */
-export function makeCtx(path, shared) {
-  const depth = path.split('/').filter(Boolean).length;
-  const root = depth === 0 ? './' : '../'.repeat(depth);
+/** The site's own path on its host, e.g. "/trekksewa-webapp/". */
+const basePath = (siteUrl) => new URL(siteUrl).pathname.replace(/\/?$/, '/');
+
+/**
+ * URL helper for a page at `path` (e.g. "treks/everest-base-camp/"). Links are relative unless
+ * `absolute` is set, for a page that is served at addresses whose depth is not known in advance.
+ */
+export function makeCtx(path, shared, { absolute = false } = {}) {
+  const depth = path.split('/').filter(Boolean).length - (path.endsWith('.html') ? 1 : 0);
+  const root = absolute ? basePath(shared.config.siteUrl) : depth === 0 ? './' : '../'.repeat(depth);
   const u = (p = '') => (p === '' ? root : root + p);
   return { ...shared, path, root, u };
 }

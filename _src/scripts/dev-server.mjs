@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Local preview. Serves the repository root so the site sits under its folder name exactly as
-// it does on GitHub Pages. `npm run dev` then open http://localhost:4173/trekksewa-demo/
+// Local preview. Serves the folder above the repository so the site sits under its folder
+// name exactly as it does on GitHub Pages. `npm run dev` then open
+// http://localhost:4173/trekksewa-webapp/ (the address is printed on start).
 // Pass --watch to rebuild whenever a source file changes.
 
 import { createServer } from 'node:http';
@@ -38,7 +39,7 @@ createServer((req, res) => {
     file = join(file, 'index.html');
   }
   if (!existsSync(file)) {
-    const notFound = join(ROOT, '404.html');
+    const notFound = join(SRC, '..', '404.html');
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
     return existsSync(notFound) ? createReadStream(notFound).pipe(res) : res.end('Not found');
   }

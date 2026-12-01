@@ -6,18 +6,24 @@ it, and use the safety tools on the trail. Guides, porters, agencies and gear sh
 to be listed.
 
 It is a static site. This folder (`_src`) holds everything that is written by hand. The build
-turns it into the HTML, CSS and JavaScript in the parent folder (`trekksewa-demo/`), which is
-what GitHub Pages serves at <https://diggajupadhyay.github.io/trekksewa-demo/>.
+turns it into the HTML, CSS and JavaScript at the root of the repository
+([Trekksewa/trekksewa-webapp](https://github.com/Trekksewa/trekksewa-webapp)), which is what
+GitHub Pages serves at <https://trekksewa.github.io/trekksewa-webapp/>.
 
-**Do not edit files outside `_src` by hand.** They are overwritten by the next build.
+**Do not edit files outside `_src` by hand.** They are overwritten by the next build, and CI
+fails when the committed site does not match what `_src` builds.
+
+GitHub Pages runs Jekyll over the repository, and Jekyll leaves out every folder whose name
+starts with `_` or `.`. That is what keeps `_src/` (and `.github/`) off the public site. Do not
+add a `.nojekyll` file while the source lives inside the published folder.
 
 ## Commands
 
 ```bash
-cd trekksewa-demo/_src
-npm install          # once
+cd _src
+npm ci               # once, and after package-lock.json changes
 npm run build        # regenerate the site in ../
-npm run dev          # preview at http://localhost:4173/trekksewa-demo/  (add -- --watch to rebuild on save)
+npm run dev          # preview at http://localhost:4173/trekksewa-webapp/  (add -- --watch to rebuild on save)
 npm run validate     # check all trek and place content against content/SCHEMA.md
 npm test             # unit tests for the altitude, GPX and planner logic
 npm run check        # validate + test + build + broken-link check: run this before committing
@@ -25,6 +31,18 @@ npm run check        # validate + test + build + broken-link check: run this bef
 
 Node 20 or newer. The build needs esbuild, marked, Leaflet, two font packages and an icon set.
 The scripts that read OpenStreetMap also need `pmtiles`, `@mapbox/vector-tile` and `pbf`.
+
+The dev server serves the folder above the repository, so the site appears under the
+repository's folder name. Keep the local folder named `trekksewa-webapp`, as on GitHub, so local
+paths match the live ones.
+
+## Continuous integration
+
+`.github/workflows/check.yml` runs on every push and pull request to `main`: `npm ci`, then
+`npm run check`, then a check that the built files committed in the repository are exactly what
+the build produces. If that last step fails, run `npm run build` in `_src` and commit the result.
+It also fails once a year with no source change, because the footer prints the build year; a
+rebuild in January fixes it.
 
 ## Where things are
 
@@ -188,12 +206,17 @@ refresh the open data (above) so the new route gets its path and its lodges.
 
 ## Moving to a custom domain
 
-Every link in the generated site is relative, so the folder works at any address. To move it,
-change `siteUrl` in `site.config.json` (used for canonical links, the sitemap and social
-previews), rebuild, and serve the contents of `trekksewa-demo/` from the new location.
+Almost every link in the generated site is relative, so the folder works at any address. The
+exception is `404.html`: GitHub Pages serves it for any missing address at any depth, so its
+links start from the site's own path, which the build takes from `siteUrl`.
 
-To publish under a different folder name on GitHub Pages, rename the folder, change `siteUrl`,
-change the path in the repository's root `404.html`, and rebuild. Nothing else holds the name.
+To move the site, change `siteUrl` in `site.config.json` (used for canonical links, the
+sitemap, social previews and the 404 page), rebuild, and serve the repository root (without
+`_src/`) from the new location. With a custom domain at the root, `siteUrl` has no path and the
+404 page's links start from `/`.
+
+To publish under a different repository name on GitHub Pages, rename the repository, change
+`siteUrl` to match, and rebuild. Nothing else holds the name.
 
 ## What a visitor's browser talks to
 

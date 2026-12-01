@@ -12,7 +12,7 @@ import { regionsIndexPage, regionPage, placesIndexPage, placePage, permitsPage }
 
 export function allPages(shared) {
   const pages = [];
-  const add = (path, render) => pages.push({ path, render });
+  const add = (path, render, opts = {}) => pages.push({ path, render, ...opts });
 
   add('', homePage);
   add('treks/', treksIndexPage);
@@ -51,7 +51,8 @@ export function allPages(shared) {
   add('credits/', creditsPage);
   add('saved/', savedPage);
   add('offline/', offlinePage);
-  add('404/', notFoundPage);
+  // GitHub Pages serves this one file for every missing address, at any depth.
+  add('404.html', notFoundPage, { absolute: true });
 
   return pages;
 }
