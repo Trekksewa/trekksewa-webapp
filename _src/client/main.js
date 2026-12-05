@@ -8,11 +8,14 @@ import { toast } from './lib/ui.js';
 const doc = document.documentElement;
 
 // ---------- theme ----------
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-const currentTheme = () => doc.dataset.theme || (systemDark.matches ? 'dark' : 'light');
+// The site opens light whatever the device is set to; dark is only ever the visitor's choice.
+const currentTheme = () => (doc.dataset.theme === 'dark' ? 'dark' : 'light');
+const paintBar = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', currentTheme() === 'dark' ? '#0f1a20' : '#f6faf9');
+paintBar();
 on(document, 'click', '[data-theme-toggle]', () => {
   const next = currentTheme() === 'dark' ? 'light' : 'dark';
   doc.dataset.theme = next;
+  paintBar();
   try {
     localStorage.setItem('ts-theme', next);
   } catch {

@@ -1,55 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rate, suggest, walkStats, helpOptions, estimate, permitTotal, startIdeas, insuranceTier, parseAmount } from '../../lib/plan.mjs';
+import { walkStats, helpOptions, estimate, permitTotal, startIdeas, insuranceTier, parseAmount } from '../../lib/plan.mjs';
 
-// a small cast of treks in the shape of data/treks.json
+// a small cast of treks in the shape of data/treks.json (the finder's own tests are in match.test.mjs)
 const day = (h, extra = {}) => ({ t: 'x', to: 'y', a: 2000, h, k: 'trek', ...extra });
 const trek = (over) => ({ s: 'x', n: 'X', r: 'annapurna', rn: 'Annapurna', d: 5, dr: [4, 6], g: 'easy', st: ['teahouse'], best: [3, 4, 10, 11], good: [2, 5, 9, 12], p: [], ra: 0, gr: 'optional', hi: 2800, it: [day([4, 5]), day([4, 5]), day([5, 6]), day([3, 4])], ...over });
 const poonHill = trek({ s: 'poon-hill', n: 'Poon Hill', d: 5, dr: [4, 6], g: 'easy', hi: 2860, f: 6 });
 const abc = trek({ s: 'abc', n: 'ABC', d: 8, dr: [6, 11], g: 'moderate', hi: 4130, gr: 'required', f: 2, it: [day([5, 6]), day([5, 6]), day([6, 7]), day([4, 5])] });
-const ebc = trek({ s: 'ebc', n: 'EBC', d: 12, dr: [12, 15], g: 'challenging', hi: 5164, fl: 1, f: 1, it: [day([3, 4]), day([5, 6]), day([7, 8], { k: 'trek' }), day([2, 3], { k: 'acclimatization' })] });
 const mustang = trek({ s: 'mustang', n: 'Upper Mustang', d: 12, dr: [10, 14], g: 'moderate', hi: 3810, ra: 1, gr: 'required', best: [5, 6, 7, 8, 9], good: [4, 10] });
 const dolpo = trek({ s: 'dolpo', n: 'Upper Dolpo', d: 21, dr: [18, 24], g: 'strenuous', hi: 4900, ra: 1, cg: 1, st: ['camping'], gr: 'required' });
-const all = [poonHill, abc, ebc, mustang, dolpo];
 
 test('typical and longest walking day ignore rest days and rides', () => {
   const s = walkStats([day([4, 5]), day([5, 6]), day([8, 9], { m: 'jeep' }), day([2, 3], { k: 'acclimatization' }), day([6, 7])]);
   assert.deepEqual(s.typical, [5, 6]);
   assert.equal(s.longest, 7);
   assert.equal(s.walkingDays, 3);
-});
-
-test('a gentle walker is never offered a high or hard trek', () => {
-  const picks = suggest(all, { days: 'any', level: 'gentle', month: 10 }).map((r) => r.trek.s);
-  assert.deepEqual(picks, ['poon-hill']);
-});
-
-test('gentle stretches to a moderate trek only if it stays low with short days', () => {
-  const low = trek({ s: 'low', g: 'moderate', hi: 3200, it: [day([4, 5]), day([5, 6])] });
-  assert.ok(rate(low, { level: 'gentle' }));
-  assert.equal(rate(abc, { level: 'gentle' }), null);
-});
-
-test('length of the trek has to be near the time available', () => {
-  assert.equal(rate(ebc, { days: 'short' }), null);
-  assert.ok(rate(abc, { days: 'week' }).why.some((w) => w.includes('8 days')));
-  const stretch = rate(abc, { days: 'short' });
-  assert.ok(stretch === null || stretch.care.some((c) => c.includes('more than you have')));
-});
-
-test('a hard month is flagged and sorted last', () => {
-  const r = suggest(all, { days: 'any', level: 'steady', month: 7 });
-  assert.equal(r[0].trek.s, 'mustang'); // the rain-shadow trek leads in the monsoon
-  assert.ok(r.find((x) => x.trek.s === 'abc').hardMonth);
-  assert.ok(r.findIndex((x) => x.hardMonth) > r.findIndex((x) => !x.hardMonth));
-});
-
-test('cautions name altitude, guide rule, restricted area and flights', () => {
-  const e = rate(ebc, { level: 'tough' }).care.join(' ');
-  assert.match(e, /5,164 m/);
-  assert.match(e, /mountain flight/);
-  assert.match(rate(abc, { level: 'steady' }).care.join(' '), /licensed guide is required/);
-  assert.match(rate(mustang, { level: 'steady' }).care.join(' '), /restricted area/);
 });
 
 test('the rules decide which kinds of help are offered', () => {

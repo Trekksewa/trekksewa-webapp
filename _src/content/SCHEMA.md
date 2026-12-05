@@ -187,6 +187,39 @@ cheapest alternative to the dearest. A trek that starts from the city has no ent
 - The picture must show the place the trek goes to. A fine photograph of the wrong valley is
   worse than the height profile that is shown when a trek has no photograph.
 
+## Banners on the trail walk: `ads.json`
+
+```json
+{
+  "checked": "2026-12-05",
+  "note": "…",
+  "slots": {
+    "trailhead": {
+      "advertiser": "Name of the business",
+      "headline": "Up to 40 characters",
+      "text": "Up to 80 characters; shown on the trailhead banner only",
+      "cta": "Up to 26 characters",
+      "url": "https://…",
+      "theme": "sky",
+      "from": "2027-03-01",
+      "until": "2027-03-31"
+    },
+    "signpost": null,
+    "bridge": null,
+    "teahouse": null,
+    "flags": null
+  }
+}
+```
+
+- The five places are fixed in `lib/trailwalk.mjs` (`SLOTS`). `null` means the place is for sale:
+  it shows an "Ad space" banner that links to the partners page.
+- `theme` is one of `sky`, `pine`, `marigold`, `rhodo`, `snow`. `from` and `until` are inclusive
+  and either may be left out. The browser checks them by the date in Nepal, so a campaign starts
+  and ends on time without a rebuild.
+- Every banner is labelled "Ad" and its link carries `rel="sponsored"`. Advertisers never change
+  which treks the finder suggests, and ads never appear among its results.
+
 ## Generated from OpenStreetMap: `osm-*.json`
 
 Written by the scripts in `scripts/osm/` (see the README). **Do not edit them by hand**: the

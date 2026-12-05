@@ -2,7 +2,7 @@
 // artwork are needed. Every fill is a CSS custom property, so the same drawing works in the
 // light and dark themes. A seed makes each skyline repeatable.
 
-function prng(seed) {
+export function prng(seed) {
   let a = seed >>> 0;
   return () => {
     a |= 0;
@@ -14,7 +14,7 @@ function prng(seed) {
 }
 
 // Smooth 1-D value noise with a few octaves.
-function noise(rand, octaves = 4) {
+export function noise(rand, octaves = 4) {
   const tables = [];
   for (let o = 0; o < octaves; o++) {
     const n = 8 * 2 ** o + 2;
@@ -42,7 +42,7 @@ function noise(rand, octaves = 4) {
  * One ridge line. `peaks` are [{ c, h, w, p }] in 0..1 units (centre, height, half-width, sharpness).
  * Returns an array of [x, y] in pixel space with y measured downward.
  */
-function ridge({ rand, width, base, amp, rough, peaks = [], samples = 140 }) {
+export function ridge({ rand, width, base, amp, rough, peaks = [], samples = 140 }) {
   const n = noise(rand, 5);
   const pts = [];
   for (let i = 0; i <= samples; i++) {
@@ -57,7 +57,7 @@ function ridge({ rand, width, base, amp, rough, peaks = [], samples = 140 }) {
   return pts;
 }
 
-const toPath = (pts, height) => `M0 ${height} L${pts.map((p) => p.join(' ')).join(' L')} L${pts[pts.length - 1][0]} ${height} Z`;
+export const toPath = (pts, height) => `M0 ${height} L${pts.map((p) => p.join(' ')).join(' L')} L${pts[pts.length - 1][0]} ${height} Z`;
 const yAt = (pts, x) => {
   for (let i = 1; i < pts.length; i++) {
     if (pts[i][0] >= x) {
@@ -72,7 +72,7 @@ const yAt = (pts, x) => {
 const FLAG_COLOURS = ['var(--flag-blue)', 'var(--flag-white)', 'var(--flag-red)', 'var(--flag-green)', 'var(--flag-yellow)'];
 
 /** A sagging string of prayer flags between two points. */
-function flagString([x0, y0], [x1, y1], { sag = 18, count = 12, size = 7, start = 0 } = {}) {
+export function flagString([x0, y0], [x1, y1], { sag = 18, count = 12, size = 7, start = 0 } = {}) {
   const at = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + Math.sin(Math.PI * t) * sag];
   const line = [];
   for (let i = 0; i <= 24; i++) line.push(at(i / 24).map((v) => Math.round(v * 10) / 10).join(' '));
@@ -88,7 +88,7 @@ function flagString([x0, y0], [x1, y1], { sag = 18, count = 12, size = 7, start 
 }
 
 /** A small chorten (stupa) with its base at (x, y). */
-function chorten(x, y, s = 1) {
+export function chorten(x, y, s = 1) {
   const r = (v) => (v * s).toFixed(1);
   return (
     `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">` +

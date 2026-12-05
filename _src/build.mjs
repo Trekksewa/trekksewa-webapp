@@ -83,19 +83,6 @@ if (existsSync(articlesDir)) {
 }
 
 // ---------------------------------------------------------------- assets
-const darkAuto = {
-  name: 'dark-auto',
-  setup(b) {
-    // dark.css is written once for the theme toggle; this emits the same rules for
-    // visitors whose system is in dark mode and who have not chosen a theme.
-    b.onResolve({ filter: /dark-auto\.css$/ }, (a) => ({ path: join(a.resolveDir, 'dark.css'), namespace: 'dark-auto' }));
-    b.onLoad({ filter: /.*/, namespace: 'dark-auto' }, (a) => {
-      const body = readFileSync(a.path, 'utf8').replace(/:root\[data-theme='dark'\]/g, ":root:not([data-theme='light'])");
-      return { contents: `@media (prefers-color-scheme: dark) {\n${body}\n}`, loader: 'css', resolveDir: dirname(a.path) };
-    });
-  },
-};
-
 const common = { absWorkingDir: SRC, bundle: true, minify: true, metafile: true, write: false, logLevel: 'warning', legalComments: 'none' };
 const cssResult = await esbuild({
   ...common,
@@ -105,7 +92,6 @@ const cssResult = await esbuild({
   assetNames: 'media/[name]-[hash]',
   loader: { '.woff2': 'file', '.png': 'file', '.svg': 'file' },
   target: ['chrome90', 'firefox90', 'safari14'],
-  plugins: [darkAuto],
 });
 const pageEntries = Object.fromEntries(
   readdirSync(join(SRC, 'client', 'pages'))
@@ -223,7 +209,7 @@ emit(
       scope: './',
       display: 'standalone',
       orientation: 'portrait',
-      background_color: '#fbf8f1',
+      background_color: '#f6faf9',
       theme_color: config.themeColor.light,
       categories: ['travel', 'navigation', 'health'],
       icons: [

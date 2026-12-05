@@ -65,6 +65,8 @@ if (form) {
   loadDraft();
   const wanted = params.get('role');
   if (wanted && ROLE_LABEL[wanted]) form.elements.role.value = wanted;
+  // the "Ad space" banners on the home page's trail walk arrive with ?role=other&about=ads
+  if (params.get('about') === 'ads' && form.elements.other_type) form.elements.other_type.value = 'Advertising on TrekkSewa';
   applyRole();
   form.addEventListener('change', (e) => {
     if (e.target.name === 'role') applyRole();

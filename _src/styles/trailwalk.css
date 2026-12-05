@@ -1,0 +1,868 @@
+/* The trail walk on the home page (templates/trailwalk.mjs, client/lib/trailwalk.js).
+
+   By default it is still: the picture scrolls sideways and the six stops are cards below it.
+   That is what visitors get without JavaScript, on very short screens, and when they ask for
+   less motion. trailwalk.js adds .is-live, which pins the stage and slides the layers as the
+   page scrolls. Sizes are in world units: one unit is a six-hundredth of the stage height. */
+
+.tw {
+  /* the scene: a clear morning in the hills */
+  --tw-sky-top: #9fd2f0;
+  --tw-sky-mid: #cfe9f8;
+  --tw-sky-low: #f4f3e4;
+  --tw-dawn: #fbd0b8;
+  --tw-gold: #fcd88e;
+  --tw-sun: #fff4c8;
+  --tw-cloud: #ffffff;
+  --tw-haze: #e3f1f7;
+  --tw-far-top: #f2f8fb;
+  --tw-far: #93bbd6;
+  --tw-snow: #ffffff;
+  --tw-hill-back: #aacfc0;
+  --tw-hill-1: #86bf8f;
+  --tw-hill-2: #5d9f6e;
+  --tw-hill-3: #8db07f;
+  --tw-hill-4: #a8a88f;
+  --tw-hill-5: #b7b2a3;
+  --tw-terrace: #b9dea4;
+  --tw-fir: #2f6f4c;
+  --tw-g-low: #8cc77f;
+  --tw-g-forest: #63aa71;
+  --tw-g-village: #9cc585;
+  --tw-g-alpine: #b5bd8b;
+  --tw-g-moraine: #c9c3b4;
+  --tw-road: #b89c74;
+  --tw-trail: #ede1c5;
+  --tw-stone: #cfc7b5;
+  --tw-rock: #a49d8c;
+  --tw-rock-dark: #847c6c;
+  --tw-river: #4ba3d6;
+  --tw-river-hi: #c4e8fb;
+  --tw-ice: #eef7fc;
+  --tw-ice-shade: #c3dff0;
+  --tw-depth-1: #4f8d69;
+  --tw-depth-2: #2c5a45;
+  --tw-depth-tree: #2a5a40;
+  --tw-tuft: rgb(32 84 48 / 0.32);
+  --tw-pebble: #aaa293;
+  --tw-bark: #6f5136;
+  --tw-leaf-1: #3f8f55;
+  --tw-leaf-2: #2f7a47;
+  --tw-blossom: #d8364a;
+  --tw-blossom-2: #f07a8c;
+  --tw-banana: #8f9a4a;
+  --tw-wall: #f6f1e5;
+  --tw-wall-stone: #cbbfa8;
+  --tw-ochre: #b85a3c;
+  --tw-thatch: #9a7f52;
+  --tw-door: #6b4a32;
+  --tw-frame: #2f6db5;
+  --tw-glass: #3a4856;
+  --tw-roof-blue: #2f74b5;
+  --tw-roof-green: #2f8f5b;
+  --tw-roof-red: #c0463a;
+  --tw-roof-edge: rgb(0 0 0 / 0.2);
+  --tw-smoke: #eef1f2;
+  --tw-mani: #b8b1a2;
+  --tw-mani-stone: #dcd6c8;
+  --tw-yak: #2e2621;
+  --tw-yak-face: #f3eee3;
+  --tw-horn: #efe6d2;
+  --tw-tent-1: #f0a020;
+  --tw-tent-2: #e2632b;
+  --tw-tent-3: #2f80c0;
+  --tw-tent-4: #3a9a5e;
+  --tw-steel: #6c7882;
+  --tw-tower: #ddd7c8;
+  --tw-deck: #6b5440;
+  --tw-deck-hi: #9b7f61;
+  --tw-jeep: #2f6aa8;
+  --tw-jeep-rack: #3b3f44;
+  --tw-front-1: #3f8f55;
+  --tw-front-2: #4f9e62;
+  --tw-front-3: #7d9a5c;
+  --tw-front-4: #8f8a7c;
+  --tw-flower-1: #f2c94c;
+  --tw-flower-2: #f07a8c;
+  --tw-flower-3: #ffffff;
+  /* the trekker */
+  --tw-skin: #c98f63;
+  --tw-hat: #ecdcae;
+  --tw-hat-band: #8a6a3a;
+  --tw-jacket: #e8742a;
+  --tw-jacket-dark: #c75e1c;
+  --tw-pack: #2f7d4f;
+  --tw-pack-strap: #1d4f32;
+  --tw-mat: #f0b23a;
+  --tw-trousers: #3c4c5e;
+  --tw-trousers-dark: #2c3846;
+  --tw-boot: #5a3d2b;
+  --tw-pole: #4a4a4a;
+  /* banner rigging */
+  --tw-bamboo: #c7a45e;
+  --tw-bamboo-node: #8f7238;
+  --tw-wood: #7b5a3c;
+  --tw-board: #dcc8a2;
+  --tw-rope: #6d5a40;
+
+  position: relative;
+  background: var(--paper);
+}
+
+/* the dark theme (only when chosen): the same walk by moonlight */
+:root[data-theme='dark'] .tw {
+  --tw-sky-top: #0b1826;
+  --tw-sky-mid: #132c45;
+  --tw-sky-low: #24455c;
+  --tw-dawn: #2c2a48;
+  --tw-gold: #4a3d3a;
+  --tw-sun: #eef1e2;
+  --tw-cloud: #39536a;
+  --tw-haze: #183247;
+  --tw-far-top: #c4d4df;
+  --tw-far: #46667c;
+  --tw-snow: #dfe9ef;
+  --tw-hill-back: #20404c;
+  --tw-hill-1: #29523d;
+  --tw-hill-2: #22472f;
+  --tw-hill-3: #33503a;
+  --tw-hill-4: #3c4a43;
+  --tw-hill-5: #46524f;
+  --tw-terrace: #3a6a4a;
+  --tw-g-low: #2f5e3c;
+  --tw-g-forest: #264f33;
+  --tw-g-village: #335b3d;
+  --tw-g-alpine: #49563e;
+  --tw-g-moraine: #5a5a55;
+  --tw-front-1: #1d3b28;
+  --tw-front-2: #24482f;
+  --tw-front-3: #34432c;
+  --tw-front-4: #3e3e3a;
+  --tw-road: #7a6a52;
+  --tw-trail: #9a8f78;
+  --tw-river: #2a6a91;
+  --tw-rock: #6a6458;
+  --tw-rock-dark: #544f45;
+  --tw-depth-1: #22452f;
+  --tw-depth-2: #13281d;
+  --tw-depth-tree: #173826;
+  --tw-ice: #b9cfdc;
+  --tw-ice-shade: #8eaabb;
+  --tw-pebble: #6d685e;
+}
+
+/* ---------------------------------------------------------------- the still version */
+.tw-intro {
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding: var(--s-8) var(--gutter) var(--s-5);
+}
+.tw-intro h2 {
+  margin: 0.15em 0 0.3em;
+  font-size: var(--fs-6);
+}
+.tw-lead {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-3);
+}
+.tw-hint {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-1);
+  font-weight: 600;
+}
+.tw-hint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tw-hint-live {
+  display: none !important;
+}
+.tw.is-live .tw-hint-live {
+  display: inline-flex !important;
+}
+.tw.is-live .tw-hint-still {
+  display: none !important;
+}
+
+.tw-stage {
+  --u: calc(100cqh / 600);
+  /* banners never shrink below one pixel a unit, so their words stay readable on small screens */
+  --bu: max(var(--u), 1px);
+  position: relative;
+  height: clamp(340px, 62svh, 560px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  container-type: size;
+  background: linear-gradient(var(--tw-sky-top), var(--tw-sky-mid) 55%, var(--tw-sky-low));
+  scrollbar-width: thin;
+}
+.tw-layer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+}
+.tw-layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tw-world {
+  z-index: 3;
+  width: calc(6000 * var(--u));
+}
+.tw-sky,
+.tw-far,
+.tw-mid,
+.tw-front,
+.tw-walker,
+.tw-meter,
+.tw-run {
+  display: none;
+}
+
+.tw-stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--s-4);
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: var(--s-5) var(--gutter) 0;
+  list-style: none;
+}
+.tw-stop {
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--card);
+}
+.tw-stop-meta {
+  margin: 0;
+  color: var(--sky-700);
+  font-size: var(--fs-0);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tw-stop h3 {
+  margin: 0.2em 0 0.35em;
+  font-size: var(--fs-4);
+}
+.tw-stop p {
+  margin: 0 0 0.6em;
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+}
+.tw-stop p.tw-stop-meta {
+  color: var(--sky-700);
+}
+.tw-stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: var(--s-3) !important;
+}
+
+.tw-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 auto;
+  padding-block: var(--s-4) var(--s-6);
+  color: var(--ink-3);
+  font-size: var(--fs-0);
+}
+.tw-note .icon {
+  flex: none;
+  margin-top: 0.15em;
+}
+
+/* the painted rock at base camp */
+.tw-rock-text {
+  fill: #fbf7ec;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.tw-rock-small {
+  font-size: 12px;
+}
+.tw-shadow {
+  fill: rgb(0 0 0 / 0.18);
+}
+.tw-smoke circle {
+  fill: var(--tw-smoke);
+  opacity: 0.4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------------------------------------------------------------- banners */
+.tw-ad {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--x) * var(--u) - var(--w) * var(--bu) / 2);
+  width: calc(var(--w) * var(--bu));
+  height: calc(var(--h) * var(--bu));
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tw-ad-pole {
+  --w: 260;
+  --h: 206;
+}
+.tw-ad-post {
+  --w: 170;
+  --h: 180;
+}
+.tw-ad-bridge {
+  --w: 210;
+  --h: 100;
+}
+.tw-ad-sign {
+  --w: 184;
+  --h: 96;
+}
+.tw-ad-flag {
+  --w: 240;
+  --h: 196;
+}
+.tw-ad-pole,
+.tw-ad-post,
+.tw-ad-flag {
+  bottom: calc((600 - var(--y)) * var(--u));
+}
+.tw-ad-bridge,
+.tw-ad-sign {
+  top: calc(var(--y) * var(--u));
+  transform-origin: 50% 0;
+}
+.tw-rig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tw-face {
+  --fs: 11.5;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(3 * var(--bu));
+  padding: calc(8 * var(--bu)) calc(11 * var(--bu));
+  border-radius: calc(4 * var(--bu));
+  background-color: var(--ad-bg);
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 5px);
+  color: var(--ad-ink);
+  box-shadow: 0 calc(4 * var(--bu)) calc(10 * var(--bu)) rgb(19 48 43 / 0.22);
+  font-size: calc(var(--fs) * var(--bu));
+  line-height: 1.2;
+  text-align: left;
+  transition: filter 0.15s;
+}
+.tw-ad-pole .tw-face {
+  --fs: 13;
+  left: calc(18 * var(--bu));
+  top: calc(16 * var(--bu));
+  width: calc(224 * var(--bu));
+  height: calc(104 * var(--bu));
+}
+.tw-ad-post .tw-face {
+  left: calc(4 * var(--bu));
+  top: calc(14 * var(--bu));
+  width: calc(162 * var(--bu));
+  height: calc(76 * var(--bu));
+  padding-right: calc(24 * var(--bu));
+  border-radius: 0;
+  clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
+}
+.tw-ad-bridge .tw-face {
+  left: calc(6 * var(--bu));
+  top: calc(14 * var(--bu));
+  width: calc(198 * var(--bu));
+  height: calc(80 * var(--bu));
+}
+.tw-ad-sign .tw-face {
+  left: calc(2 * var(--bu));
+  top: calc(14 * var(--bu));
+  width: calc(180 * var(--bu));
+  height: calc(78 * var(--bu));
+  border: calc(3 * var(--bu)) solid var(--tw-wood);
+}
+.tw-ad-flag .tw-face {
+  left: calc(40 * var(--bu));
+  top: calc(34 * var(--bu));
+  width: calc(160 * var(--bu));
+  height: calc(72 * var(--bu));
+}
+/* "Ad" sits on the top edge like a sticker, so it never takes a line from the message */
+.tw-tag {
+  position: absolute;
+  top: 0;
+  right: calc(8 * var(--bu));
+  translate: 0 -50%;
+  padding: 0.12em 0.5em;
+  border-radius: calc(3 * var(--bu));
+  background: #fff;
+  color: #13302b;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  font-size: max(0.72em, 10px);
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.tw-ad-post .tw-tag {
+  top: calc(5 * var(--bu));
+  right: auto;
+  left: calc(6 * var(--bu));
+  translate: none;
+}
+.tw-head {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  font-weight: 700;
+  line-height: 1.08;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* only the big trailhead banner has room for a line of text */
+.tw-text {
+  display: none;
+}
+.tw-ad-pole .tw-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.95em;
+  opacity: 0.92;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tw-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.92em;
+  font-weight: 700;
+}
+.tw-cta .icon {
+  width: 1em;
+  height: 1em;
+}
+.tw-ad:hover .tw-face {
+  filter: brightness(1.06) saturate(1.05);
+}
+.tw-ad:hover .tw-cta {
+  text-decoration: underline;
+}
+.tw-ad:focus-visible {
+  outline: none;
+}
+.tw-ad:focus-visible .tw-face {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.tw-theme-sky {
+  --ad-bg: #1f74b0;
+  --ad-ink: #fff;
+  --ad-dash: rgb(255 255 255 / 0.6);
+}
+.tw-theme-pine {
+  --ad-bg: #1d7349;
+  --ad-ink: #fff;
+  --ad-dash: rgb(255 255 255 / 0.6);
+}
+.tw-theme-marigold {
+  --ad-bg: #f2b632;
+  --ad-ink: #3a2706;
+  --ad-dash: rgb(58 39 6 / 0.45);
+}
+.tw-theme-rhodo {
+  --ad-bg: #b3304a;
+  --ad-ink: #fff;
+  --ad-dash: rgb(255 255 255 / 0.6);
+}
+.tw-theme-snow {
+  --ad-bg: #fbf8f0;
+  --ad-ink: #13302b;
+  --ad-dash: rgb(19 48 43 / 0.35);
+}
+/* a place for sale says so: a dashed edge inside the banner */
+.tw-ad.is-open .tw-face {
+  outline: calc(1.5 * var(--bu)) dashed var(--ad-dash);
+  outline-offset: calc(-5 * var(--bu));
+}
+.tw-ad.is-open:focus-visible .tw-face {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- the trekker */
+.tw-walker {
+  position: absolute;
+  z-index: 4;
+  left: calc(34% - 20 * var(--u));
+  bottom: 0;
+  width: calc(40 * var(--u));
+  height: calc(60 * var(--u));
+  pointer-events: none;
+}
+.tw-walker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tw-walker.is-back svg {
+  transform: scaleX(-1);
+}
+.tw-limb {
+  transform-box: view-box;
+}
+.tw-leg-a,
+.tw-leg-b {
+  transform-origin: 31px 58px;
+}
+.tw-arm-a,
+.tw-arm-b {
+  transform-origin: 32px 33px;
+}
+.tw-walker.is-walking .tw-leg-a {
+  animation: tw-stride 0.56s ease-in-out infinite alternate;
+}
+.tw-walker.is-walking .tw-leg-b {
+  animation: tw-stride 0.56s ease-in-out infinite alternate-reverse;
+}
+.tw-walker.is-walking .tw-arm-a {
+  animation: tw-arm 0.56s ease-in-out infinite alternate-reverse;
+}
+.tw-walker.is-walking .tw-arm-b {
+  animation: tw-arm 0.56s ease-in-out infinite alternate;
+}
+.tw-walker.is-walking .tw-body {
+  animation: tw-bob 0.28s ease-in-out infinite alternate;
+}
+@keyframes tw-stride {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+@keyframes tw-arm {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes tw-bob {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+
+/* ---------------------------------------------------------------- the live walk */
+.tw.is-live .tw-run {
+  display: block;
+  height: var(--tw-run, 400vh);
+}
+.tw.is-live .tw-pin {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h) - var(--tabbar-h));
+  overflow: clip;
+}
+.tw.is-live .tw-stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: clip;
+}
+.tw.is-live .tw-sky,
+.tw.is-live .tw-far,
+.tw.is-live .tw-mid,
+.tw.is-live .tw-front,
+.tw.is-live .tw-walker,
+.tw.is-live .tw-meter {
+  display: block;
+}
+.tw.is-live .tw-backdrop {
+  display: none;
+}
+.tw.is-live .tw-layer,
+.tw.is-live .tw-walker {
+  will-change: transform;
+}
+.tw.is-live .tw-far {
+  z-index: 1;
+  width: max(calc(2400 * var(--u)), 100%);
+}
+.tw.is-live .tw-mid {
+  z-index: 2;
+  width: max(calc(3600 * var(--u)), 100%);
+}
+.tw.is-live .tw-front {
+  z-index: 5;
+  width: calc(7200 * var(--u));
+  pointer-events: none;
+}
+
+.tw-sky,
+.tw-sky > span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tw-sky {
+  z-index: 0;
+}
+.tw-dawn {
+  background: linear-gradient(to top, var(--tw-dawn) 30%, transparent 80%);
+  opacity: calc(1 - var(--tw-p, 0) * 3);
+}
+.tw-gold {
+  background: linear-gradient(to top, var(--tw-gold) 35%, transparent 85%);
+  opacity: calc((var(--tw-p, 0) - 0.66) * 2);
+}
+.tw-sky > .tw-sun {
+  inset: auto;
+  left: calc(6% + var(--tw-p, 0) * 72%);
+  top: calc(40% - sin(var(--tw-p, 0) * 180deg) * 30%);
+  width: calc(90 * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tw-sun) 0 30%, color-mix(in srgb, var(--tw-sun) 45%, transparent) 33%, transparent 70%);
+}
+
+/* the intro and the stop captions float over the sky, one at a time */
+.tw.is-live .tw-intro,
+.tw.is-live .tw-stop {
+  position: absolute;
+  z-index: 7;
+  top: clamp(0.75rem, 3vh, 2rem);
+  left: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
+  width: min(27rem, calc(100% - 2 * var(--gutter)));
+  margin: 0;
+  padding: var(--s-4) var(--s-5);
+  border: 0;
+  border-radius: var(--r-3);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  translate: 0 10px;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s ease;
+}
+:root[data-theme='dark'] .tw.is-live .tw-intro,
+:root[data-theme='dark'] .tw.is-live .tw-stop {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+}
+.tw.is-live .tw-intro h2 {
+  font-size: var(--fs-5);
+}
+.tw.is-live .tw-lead {
+  font-size: var(--fs-2);
+}
+.tw.is-live .tw-stops {
+  display: block;
+  padding: 0;
+}
+.tw.is-live .is-active {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+.tw.is-live .tw-stop-end {
+  width: min(31rem, calc(100% - 2 * var(--gutter)));
+}
+
+.tw.is-live .tw-meter {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: max(0.75rem, 2.5vh);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(40rem, calc(100% - 2 * var(--gutter)));
+  padding: 0.35rem 0.4rem 0.35rem 1rem;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--shadow-1);
+  font-size: var(--fs-0);
+  translate: -50% 0;
+}
+:root[data-theme='dark'] .tw.is-live .tw-meter {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+}
+.tw-meter-read {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 8.6em;
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tw-meter-read span + span {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.tw-meter-bar {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--paper-3);
+}
+.tw-meter-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.tw-meter-bar i {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.tw-meter-bar i.is-passed {
+  background: var(--accent);
+}
+.tw-skip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--r-pill);
+  color: var(--link);
+  font-weight: 650;
+  text-decoration: none;
+}
+.tw-skip:hover {
+  background: var(--paper-2);
+}
+
+@media (max-width: 599.98px) {
+  .tw.is-live .tw-intro,
+  .tw.is-live .tw-stop {
+    padding: var(--s-3) var(--s-4);
+  }
+  .tw.is-live .tw-stop p {
+    font-size: var(--fs-0);
+  }
+  .tw.is-live .tw-intro h2 {
+    font-size: var(--fs-4);
+  }
+  .tw-meter-read {
+    min-width: 0;
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.15;
+  }
+  .tw-meter-bar i {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-width: 1.5px;
+  }
+}
+
+/* ---------------------------------------------------------------- small motions */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-ad-bridge,
+  .tw-ad-sign {
+    animation: tw-swing 4.6s ease-in-out infinite;
+  }
+  .tw-ad-flag .tw-face {
+    --swing: 2.4deg;
+    transform-origin: 50% 0;
+    animation: tw-swing 3.2s ease-in-out infinite;
+  }
+  .tw-ad-pole .tw-face {
+    transform-origin: 50% 0;
+    animation: tw-billow 5.2s ease-in-out infinite;
+  }
+  .tw-cloud {
+    animation: tw-drift 36s ease-in-out infinite alternate;
+  }
+  .tw-smoke circle {
+    opacity: 0;
+    animation: tw-smoke 4.8s linear infinite;
+  }
+  .tw-river-flow {
+    stroke-dasharray: 40 30;
+    animation: tw-flow 2.8s linear infinite;
+  }
+  /* nothing moves while the walk is off screen */
+  .tw.is-away * {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes tw-swing {
+  0%,
+  100% {
+    rotate: calc(-1 * var(--swing, 1.2deg));
+  }
+  50% {
+    rotate: var(--swing, 1.2deg);
+  }
+}
+@keyframes tw-billow {
+  0%,
+  100% {
+    transform: skewY(0.5deg);
+  }
+  50% {
+    transform: skewY(-0.5deg) scaleY(0.985);
+  }
+}
+@keyframes tw-drift {
+  to {
+    transform: translateX(70px);
+  }
+}
+@keyframes tw-smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -48px) scale(1.7);
+  }
+}
+@keyframes tw-flow {
+  to {
+    stroke-dashoffset: -70;
+  }
+}

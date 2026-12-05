@@ -144,9 +144,8 @@ ${html`<html lang="${config.lang}">
 <meta name="description" content="${description}">
 ${page.noindex ? raw('<meta name="robots" content="noindex">') : ''}
 <link rel="canonical" href="${canonical}">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="${config.themeColor.light}" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="${config.themeColor.dark}" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="${config.themeColor.light}">
 <meta property="og:site_name" content="${config.name}">
 <meta property="og:type" content="${page.ogType || 'website'}">
 <meta property="og:title" content="${isHome ? fullTitle : page.title}">

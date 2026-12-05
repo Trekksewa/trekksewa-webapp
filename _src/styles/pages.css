@@ -22,7 +22,7 @@
 .hero-copy h1 em {
   font-style: italic;
   font-weight: 500;
-  color: var(--teal-700);
+  color: var(--pine-700);
 }
 .hero-copy .lead {
   max-width: 44ch;
@@ -50,7 +50,7 @@
   gap: 0.35rem;
 }
 .hero-points .icon {
-  color: var(--teal-600);
+  color: var(--pine-600);
 }
 .finder {
   display: grid;
@@ -93,6 +93,265 @@
   }
 }
 
+/* ---------- home: hero with a moving background ---------- */
+/* The film sits under a misty white veil on the side the words are on, so dark text stays at
+   4.5:1 or better even over dark rock, and the rest of the picture stays bright. The poster is a
+   real picture so it can load first; the video fades in on top. */
+.hero-film {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(36rem, 92svh, 54rem);
+  background: var(--sky-100);
+}
+.hero-media,
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.hero-media picture,
+.hero-poster,
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-poster,
+.hero-video {
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+}
+.hero-video {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.hero-video.is-playing {
+  opacity: 1;
+}
+.hero-scrim {
+  /* the bottom melts into the page, so the hills strip below sits on the same mist */
+  background:
+    linear-gradient(90deg, rgb(246 250 249 / 0.9) 0%, rgb(246 250 249 / 0.8) 40%, rgb(246 250 249 / 0.3) 58%, rgb(246 250 249 / 0) 72%),
+    linear-gradient(180deg, rgb(246 250 249 / 0) 70%, rgb(246 250 249 / 0.55) 100%);
+}
+.hero-film .hero-inner {
+  flex: 1;
+  align-items: center;
+  padding-bottom: clamp(1.25rem, 3vw, 2.5rem);
+}
+.hero-film .eyebrow {
+  color: var(--sky-700);
+}
+.hero-film .hero-copy h1 {
+  color: var(--ink);
+}
+.hero-film .hero-copy h1 em {
+  color: var(--pine-700);
+}
+.hero-film .hero-copy .lead,
+.hero-film .hero-points {
+  color: var(--ink-2);
+}
+.hero-film .hero-points .icon {
+  color: var(--pine-600);
+}
+.hero-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.5rem;
+}
+.hero-motion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.85);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-0);
+  font-weight: 650;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.hero-motion:hover {
+  background: #fff;
+  border-color: var(--accent);
+}
+.hero-motion > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.hero-motion[data-state='paused'] .hero-motion-on,
+.hero-motion:not([data-state='paused']) .hero-motion-off {
+  display: none;
+}
+.hero-credit {
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.82);
+  font-size: var(--fs-0);
+  color: var(--ink-2);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.hero-credit a {
+  color: inherit;
+}
+.hero-ridge {
+  position: relative;
+  height: clamp(48px, 8vw, 120px);
+  margin-bottom: -1px;
+}
+.hero-ridge .ridge-strip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* On a phone the copy and the finder stack up to more than a screen. The film fills the first
+   screen only, so the peak shows beside the words rather than behind the form, and the words sit
+   on a frosted panel instead of a veil over the whole picture. */
+@media (max-width: 879px) {
+  .hero-media,
+  .hero-scrim {
+    bottom: auto;
+    height: min(100%, 100svh);
+  }
+  .hero-media {
+    -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 74%, transparent 100%);
+  }
+  .hero-scrim {
+    background: linear-gradient(180deg, rgb(246 250 249 / 0) 72%, var(--bg) 100%);
+  }
+  .hero-film {
+    background: var(--bg);
+  }
+  .hero-film .hero-copy {
+    padding: 1.1rem 1.15rem 1.2rem;
+    border-radius: var(--r-3);
+    background: rgb(246 250 249 / 0.8);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: var(--shadow-1);
+  }
+}
+
+/* the quick finder in the hero */
+.quick-find {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1.1rem, 0.9rem + 1vw, 1.6rem);
+  box-shadow: var(--shadow-3);
+  color: var(--ink);
+}
+.quick-find-step {
+  margin: 0;
+  font-size: var(--fs-0);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+.quick-find h2 {
+  margin: -0.4rem 0 0;
+  font-size: var(--fs-5);
+}
+.qf-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.qf-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.qf-stepper .input {
+  min-width: 0;
+  padding-inline: 0.25rem;
+  text-align: center;
+  font-size: var(--fs-4);
+  font-weight: 700;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.qf-stepper .input::-webkit-inner-spin-button,
+.qf-stepper .input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.qf-step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.qf-step:hover {
+  border-color: var(--link);
+  background: var(--accent-soft);
+}
+.qf-hint {
+  margin: -0.5rem 0 0;
+  font-size: var(--fs-0);
+  color: var(--ink-3);
+}
+.qf-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.qf-group legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-weight: 650;
+  font-size: 0.95rem;
+}
+.qf-chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.qf-chips .chip {
+  position: relative;
+  justify-content: flex-start;
+  padding-inline: 0.75rem;
+  cursor: pointer;
+}
+.qf-go {
+  justify-content: center;
+  width: 100%;
+}
+.qf-alt {
+  margin: 0;
+  font-size: var(--fs-0);
+  color: var(--ink-3);
+  text-align: center;
+}
+@media (max-width: 379px) {
+  .qf-row,
+  .qf-chips {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- home: sections ---------- */
 .safety-band {
   position: relative;
@@ -104,19 +363,21 @@
   align-content: start;
   padding: 1.25rem;
   border-radius: var(--r-3);
-  background: rgb(255 255 255 / 0.07);
-  border: 1px solid rgb(255 255 255 / 0.13);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
   color: var(--on-band);
   text-decoration: none;
   transition: background-color 0.18s, transform 0.18s, border-color 0.18s;
 }
 .tool-tile:hover {
-  background: rgb(255 255 255 / 0.12);
-  border-color: rgb(255 255 255 / 0.28);
+  background: var(--card);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-2);
   transform: translateY(-3px);
 }
 .tool-tile > .icon {
-  color: #f5cd72;
+  color: var(--pine-600);
 }
 .tool-tile h3 {
   font-size: 1.15rem;
@@ -128,7 +389,7 @@
   line-height: 1.5;
 }
 .tool-tile-sos > .icon {
-  color: #ff9aa8;
+  color: var(--red-600);
 }
 @media (max-width: 640px) {
   .safety-band .grid-4 {
@@ -567,8 +828,8 @@
 .day-acclimatization .day-n b,
 .day-rest .day-n b {
   border-style: dashed;
-  border-color: var(--teal-500);
-  color: var(--teal-700);
+  border-color: var(--pine-500);
+  color: var(--pine-700);
 }
 .day-pass .day-n b,
 .day-summit .day-n b {
@@ -587,7 +848,7 @@
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
-  color: var(--teal-700);
+  color: var(--pine-700);
   background: var(--paper);
   position: relative;
   padding-block: 0.15rem;
@@ -696,8 +957,8 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: var(--teal-50);
-  color: var(--teal-700);
+  background: var(--pine-50);
+  color: var(--pine-700);
 }
 .access-list p {
   margin: 0.2rem 0 0;
@@ -977,7 +1238,7 @@
   font-weight: 550;
 }
 .facilities .icon {
-  color: var(--teal-600);
+  color: var(--pine-600);
 }
 .place-treks {
   list-style: none;
@@ -1063,7 +1324,7 @@
 }
 .wx-icon {
   display: inline-grid;
-  color: var(--teal-600);
+  color: var(--pine-600);
 }
 .wx-now > .wx-icon {
   color: var(--gold-600);
@@ -1180,8 +1441,8 @@
   scroll-margin-top: calc(var(--header-h) + 1rem);
 }
 .permit-wrap.is-needed > .card {
-  border-color: var(--teal-600);
-  box-shadow: 0 0 0 2px var(--teal-600);
+  border-color: var(--pine-600);
+  box-shadow: 0 0 0 2px var(--pine-600);
 }
 .permit-sources {
   margin: 0;
@@ -1289,11 +1550,11 @@
   font-size: var(--fs-1);
 }
 .q-opt:has(input:checked) {
-  border-color: var(--teal-600);
-  background: var(--teal-50);
+  border-color: var(--pine-600);
+  background: var(--pine-50);
 }
 .q-opt:has(input:checked) .q-score {
-  background: var(--teal-700);
+  background: var(--pine-700);
   color: var(--paper);
 }
 .q-opt:has(input:focus-visible) {
@@ -1756,7 +2017,7 @@ a.contact:hover {
 }
 .rescue-steps li::marker {
   font-weight: 700;
-  color: var(--teal-600);
+  color: var(--pine-600);
 }
 .rescue-steps p {
   margin: 0;

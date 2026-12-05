@@ -150,7 +150,7 @@
   opacity: 0;
 }
 .role-card .icon {
-  color: var(--teal-700);
+  color: var(--pine-700);
   margin-bottom: 0.35rem;
 }
 .role-card strong {
@@ -169,8 +169,8 @@
   border-color: var(--line-strong);
 }
 .role-card:has(input:checked) {
-  border-color: var(--teal-600);
-  background: var(--teal-50);
+  border-color: var(--pine-600);
+  background: var(--pine-50);
 }
 .role-card:has(input:focus-visible) {
   outline: 3px solid var(--focus);

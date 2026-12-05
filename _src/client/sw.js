@@ -3,6 +3,7 @@
 //  - the page shell and the safety tools are stored at install time
 //  - every page you open is kept for next time (fresh copy when online)
 //  - map tiles you have looked at stay available; nothing is bulk-downloaded
+//  - video never passes through here (see the fetch handler)
 
 const VERSION = __VERSION__;
 const SHELL = `ts-shell-${VERSION}`;
@@ -97,6 +98,10 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Video is left to the browser: it asks for byte ranges, a cache cannot store the partial
+  // answers, and Safari will not play a file served whole from a cache. Offline, the poster
+  // picture (an ordinary image, cached below) stands in for it.
+  if (request.headers.has('range') || request.destination === 'video' || /\.(mp4|webm|m4v)$/i.test(url.pathname)) return;
 
   if (url.origin === scope.origin && url.pathname.startsWith(scope.pathname)) {
     if (url.pathname.includes('/_src/')) return;

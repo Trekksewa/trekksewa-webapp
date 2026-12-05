@@ -5,7 +5,8 @@ import { $, h } from '../lib/dom.js';
 import { url } from '../lib/site.js';
 import * as store from '../lib/store.js';
 import { num, daysRange } from '../../lib/format.mjs';
-import { DAY_CHOICES, parseDate, addDays } from '../../lib/plan.mjs';
+import { parseDate, addDays } from '../../lib/plan.mjs';
+import { readAnswers, answerParams, answered, saidLine } from '../../lib/match.mjs';
 
 const root = $('[data-saved]');
 if (root) {
@@ -123,18 +124,18 @@ if (root) {
     );
   }
 
-  /** Answers given in the planner without finishing: offer to carry on. */
+  /** Answers given in the trek finder without choosing a trek: offer to carry on. */
   function draftCard(hasPlans) {
     const draft = store.get('plan-draft', {});
-    const days = DAY_CHOICES.find((c) => c.id === draft.days);
-    if (hasPlans || !days || !draft.level) return null;
-    const q = new URLSearchParams({ step: draft.month ? 'choose' : 'month', days: draft.days, level: draft.level });
-    if (draft.month) q.set('month', draft.month);
+    const a = readAnswers(new URLSearchParams(Object.entries(draft).filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, String(v)])));
+    if (hasPlans || !answered(a)) return null;
+    const q = answerParams(a);
+    q.set('step', 'choose');
     return h(
       'div',
       { class: 'trips-draft' },
-      h('div', {}, h('h3', {}, 'Carry on where you stopped'), h('p', {}, `You were looking for ${days.id === 'any' ? 'a trek' : `${days.label.toLowerCase()} (${days.sub})`} at a ${draft.level} pace.`)),
-      h('a', { class: 'btn btn-lg', href: url(`plan/?${q}`) }, 'Carry on', ic('arrow-right', 22)),
+      h('div', {}, h('h3', {}, 'Carry on where you stopped'), h('p', {}, `You were looking for a trek for ${saidLine(a).join(', ')}.`)),
+      h('a', { class: 'btn btn-lg', href: url(`plan/?${q}`) }, 'See the treks that fit', ic('arrow-right', 22)),
     );
   }
 

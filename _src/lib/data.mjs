@@ -39,6 +39,30 @@ function stayAt(place) {
   return null;
 }
 
+/**
+ * What a trek has that people ask for, read from the places on its route, with the first such
+ * place by name so the finder can say "it passes Gokyo" rather than just "lakes".
+ */
+function interests(t, placeMap) {
+  const out = {};
+  const slugs = [t.start, ...t.itinerary.flatMap((d) => [...(d.via || []), d.to])];
+  for (const slug of slugs) {
+    const p = placeMap.get(slug);
+    if (!p) continue;
+    if (p.type === 'base-camp' && !out.basecamp) out.basecamp = p.name;
+    if (p.type === 'lake' && !out.lakes) out.lakes = p.name;
+    if (p.type === 'pass' && p.alt >= 4000 && !out.passes) out.passes = p.name;
+    if (p.type === 'monastery' && !out.culture) out.culture = p.name;
+  }
+  if (!out.culture && t.style.includes('homestay')) out.culture = 'village homestays';
+  return out;
+}
+
+/** Current notices (closures, damage) that name a trek or its region. */
+function noticesFor(t, notices = []) {
+  return notices.filter((n) => (n.treks || []).includes(t.slug) || (n.regions || []).includes(t.region)).map((n) => ({ l: n.level, t: n.title }));
+}
+
 export function buildData({ content, config }, pages) {
   const featuredRank = new Map((config?.featuredTreks || []).map((s, i) => [s, i + 1]));
   const featured = new Set(content.treks.slice(0, 8).map((t) => t.slug));
@@ -91,6 +115,12 @@ export function buildData({ content, config }, pages) {
     ...(featuredRank.has(t.slug) ? { f: featuredRank.get(t.slug) } : {}),
     ...(t.photo ? { ph: { f: t.photo.small, o: t.photo.focus, a: t.photo.alt } } : {}),
     ...(t.package ? { pk: [t.package.low, t.package.high] } : {}),
+    // for the trek finder: where it starts, whether a road reaches it, how busy it is, what it has
+    gs: t.gateway,
+    ...(t.access.options.some((o) => o.mode !== 'flight') ? { rd: 1 } : {}),
+    ...(t.crowd ? { cr: t.crowd } : {}),
+    tg: interests(t, content.placeMap),
+    ...(noticesFor(t, content.notices).length ? { nt: noticesFor(t, content.notices) } : {}),
   }));
 
   // one file per trek with everything the plan summary shows: loaded only for the chosen trek

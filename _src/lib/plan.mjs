@@ -1,5 +1,5 @@
-// Trek planning logic shared by the build, the tests and the browser:
-// which treks suit a few plain answers, what a trip may cost, and dates.
+// Trek planning logic shared by the build, the tests and the browser: who can help on a trek,
+// what a trip may cost, and dates. Which treks suit a visitor is in match.mjs.
 
 import { MONTHS, num } from './format.mjs';
 
@@ -16,29 +16,6 @@ export const NPR_PER_USD = 152;
 const TIERS = [3000, 4000, 4500, 5000, 5500, 6000];
 export const insuranceTier = (maxMetres) => TIERS.find((t) => t >= maxMetres) || Math.ceil(maxMetres / 500) * 500;
 
-// ------------------------------------------------------------------ the three questions
-
-export const DAY_CHOICES = [
-  { id: 'short', label: 'A short walk', sub: '2 to 5 days', range: [1, 5] },
-  { id: 'week', label: 'About a week', sub: '6 to 9 days', range: [6, 9] },
-  { id: 'fortnight', label: 'About two weeks', sub: '10 to 15 days', range: [10, 15] },
-  { id: 'long', label: 'A long journey', sub: '16 days or more', range: [16, 99] },
-  { id: 'any', label: 'I am not sure yet', sub: 'Show me everything', range: [1, 99] },
-];
-
-export const LEVEL_CHOICES = [
-  { id: 'gentle', label: 'Gentle', sub: 'Three to five hours a day on good paths, staying fairly low. Right for a first trek or if you like to take your time.' },
-  { id: 'steady', label: 'Steady', sub: 'Five to six hours a day with some long climbs. You walk regularly and are comfortable on hills.' },
-  { id: 'tough', label: 'Tough', sub: 'Long days, high passes and thin air. You are very fit and have walked in mountains before.' },
-];
-
-// how well each grade of trek suits each answer; a missing entry means "do not suggest"
-const LEVEL_FIT = {
-  gentle: { easy: 3, moderate: 1.5 },
-  steady: { easy: 2, moderate: 3, challenging: 1.5 },
-  tough: { easy: 1, moderate: 2, challenging: 3, strenuous: 3 },
-};
-
 const median = (list) => {
   const a = [...list].sort((x, y) => x - y);
   return a.length ? a[Math.floor((a.length - 1) / 2)] : 0;
@@ -49,94 +26,6 @@ export function walkStats(days) {
   const walking = days.filter((d) => d.h && !d.m && d.k !== 'rest' && d.k !== 'acclimatization');
   if (!walking.length) return { typical: [0, 0], longest: 0, walkingDays: 0 };
   return { typical: [median(walking.map((d) => d.h[0])), median(walking.map((d) => d.h[1]))], longest: Math.max(...walking.map((d) => d.h[1])), walkingDays: walking.length };
-}
-
-/**
- * How well one trek suits the answers. Returns null when it should not be suggested at all.
- * `t` is an entry of data/treks.json; `a` is { days, level, month }.
- */
-export function rate(t, a = {}) {
-  const why = [];
-  const care = [];
-  let score = 0;
-  const stats = walkStats(t.it);
-
-  // --- time
-  const choice = DAY_CHOICES.find((c) => c.id === a.days);
-  if (choice && choice.id !== 'any') {
-    const [lo, hi] = choice.range;
-    if (t.d >= lo && t.d <= hi) {
-      score += 3;
-      why.push(`It takes about ${t.d} days, which fits the time you have.`);
-    } else if (t.dr[0] <= hi && t.dr[1] >= lo) {
-      score += 2;
-      why.push(`It usually takes ${t.d} days, and can be done in ${Math.max(t.dr[0], lo)} to ${Math.min(t.dr[1], hi)}.`);
-    } else {
-      const gap = t.d < lo ? lo - t.d : t.d - hi;
-      if (gap > 3) return null;
-      score += 0.5;
-      care.push(t.d > hi ? `It needs about ${t.d} days, a little more than you have.` : `It is shorter than you asked for: about ${t.d} days.`);
-    }
-  } else score += 2;
-
-  // --- effort
-  if (a.level) {
-    const fit = LEVEL_FIT[a.level]?.[t.g];
-    if (fit === undefined) return null;
-    // "gentle" stretches to a moderate trek only when it stays low, the days stay short, and
-    // no night climbs faster than the height check allows (t.up counts the nights it flags)
-    if (a.level === 'gentle' && t.g === 'moderate' && (t.hi >= 3700 || stats.longest > 7 || t.up)) return null;
-    score += fit;
-    if (a.level === 'gentle') score += t.hi < 3000 ? 1 : t.hi < 3600 ? 0.5 : 0;
-  } else score += 2;
-  if (stats.walkingDays) why.push(stats.typical[0] === stats.typical[1] ? `Most days are about ${stats.typical[0]} hours of walking.` : `Most days are ${stats.typical[0]} to ${stats.typical[1]} hours of walking.`);
-
-  // --- season
-  let hardMonth = false;
-  if (a.month) {
-    const name = MONTHS[a.month - 1];
-    if (t.best.includes(a.month)) {
-      score += 3;
-      why.push(`${name} is one of the best months for it.`);
-    } else if (t.good.includes(a.month)) {
-      score += 2;
-      why.push(`${name} is a good month for it.`);
-    } else {
-      hardMonth = true;
-      score -= 2;
-      care.push(`${name} is a hard month for this trek. Look at "When to go" before you decide.`);
-    }
-  } else score += 1.5;
-
-  // --- how you sleep and how high
-  const camping = t.st.includes('camping') && !t.st.includes('teahouse');
-  if (camping) {
-    care.push('You sleep in tents, so it needs a full camping crew arranged by an agency.');
-    if (a.level !== 'tough') score -= 1;
-  }
-  if (t.hi >= 5000) care.push(`You sleep as high as ${num(t.hi)} m. That is very high: the plan must climb slowly, with rest days.`);
-  else if (t.hi >= 4000) care.push(`You sleep as high as ${num(t.hi)} m. Most people feel the altitude, so the plan climbs slowly.`);
-  else if (t.hi >= 3000) why.push(`The highest night is at ${num(t.hi)} m: you will notice the altitude, but it is rarely a problem if you go slowly.`);
-  else why.push(`You never sleep above ${num(t.hi)} m, so altitude is not a worry.`);
-  // a long climb to a first high night, on a trek that is otherwise low enough not to mention
-  if (t.up && t.hi < 4000) care.push('One day climbs a long way to a high night. The plan marks it, so you can take it slowly.');
-
-  // --- paperwork and access
-  if (t.ra) care.push('It is a restricted area: a registered trekking agency must arrange your permit.');
-  else if (t.gr === 'required') care.push('A licensed guide is required on this route.');
-  if (t.fl) care.push('It starts with a short mountain flight that the weather often delays. Keep a spare day or two.');
-
-  // well-trodden routes have more lodges, clearer paths and more help at hand
-  if (t.f) score += Math.max(0, 0.7 - 0.04 * t.f);
-  return { trek: t, score, why: why.slice(0, 3), care: care.slice(0, 3), hardMonth, stats };
-}
-
-/** Treks that suit the answers, best first. Hard-month treks go last. */
-export function suggest(treks, answers) {
-  return treks
-    .map((t) => rate(t, answers))
-    .filter(Boolean)
-    .sort((x, y) => Number(x.hardMonth) - Number(y.hardMonth) || y.score - x.score || x.trek.d - y.trek.d);
 }
 
 // ------------------------------------------------------------------ help on the trail

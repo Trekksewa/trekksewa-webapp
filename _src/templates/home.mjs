@@ -1,50 +1,104 @@
 import { html, raw, jsonScript } from '../lib/html.mjs';
 import { icon } from '../lib/icons.mjs';
-import { heroLandscape } from '../lib/landscape.mjs';
-import { numberWord } from '../lib/format.mjs';
-import { DAY_CHOICES } from '../lib/plan.mjs';
+import { heroLandscape, ridgeStrip } from '../lib/landscape.mjs';
+import { numberWord, MONTHS } from '../lib/format.mjs';
+import { GROUP_CHOICES, STAY_DEFAULT } from '../lib/match.mjs';
 import { trekCard, sectionHead, arrowLink, hueClass, photoFigure } from './partials.mjs';
+import { trailWalk } from './trailwalk.mjs';
+
+/**
+ * The film behind the hero. The poster is an ordinary picture, so it is what loads first and
+ * what stays when there is no video: home.js adds the video later, only when the connection,
+ * the battery and the visitor's motion settings allow. The upright cut is for narrow screens.
+ */
+function heroMedia({ u }, f) {
+  const { wide, tall } = f;
+  return html`<div class="hero-media" aria-hidden="true" data-hero-media data-wide="${u(`media/${wide.h264}`)}" data-wide-hevc="${u(`media/${wide.hevc}`)}" data-tall="${u(`media/${tall.h264}`)}" data-tall-hevc="${u(`media/${tall.hevc}`)}">
+    <picture>
+      <source media="(max-width: 879px)" srcset="${u(`media/${tall.poster}`)}" width="${tall.width}" height="${tall.height}">
+      <img class="hero-poster" src="${u(`media/${wide.poster}`)}" srcset="${u(`media/${wide.posterSmall}`)} 640w, ${u(`media/${wide.poster}`)} ${wide.width}w" sizes="100vw" alt="" width="${wide.width}" height="${wide.height}" fetchpriority="high" decoding="async" style="--focus:${f.focus || '50% 50%'}">
+    </picture>
+  </div>
+  <div class="hero-scrim" aria-hidden="true"></div>`;
+}
+
+/**
+ * Three questions that answer most of "which trek?": how long, when, and who. A plain form, so
+ * it works before (and without) any script; home.js adds the plus and minus buttons.
+ */
+function quickFind({ u, content }) {
+  return html`<form class="quick-find card" action="${u('plan/')}" method="get" aria-labelledby="qf-title" data-quick-find>
+    <input type="hidden" name="step" value="choose">
+    <p class="quick-find-step">Start here</p>
+    <h2 id="qf-title">Which treks fit your trip?</h2>
+    <div class="qf-row">
+      <div class="field qf-stay">
+        <label for="qf-stay">Days in Nepal</label>
+        <div class="qf-stepper">
+          <button class="qf-step" type="button" data-qf-step="-1" aria-label="One day fewer" hidden>${icon('minus', { size: 20 })}</button>
+          <input class="input" id="qf-stay" name="stay" type="number" inputmode="numeric" min="3" max="60" step="1" placeholder="${STAY_DEFAULT}" aria-describedby="qf-stay-hint">
+          <button class="qf-step" type="button" data-qf-step="1" aria-label="One day more" hidden>${icon('plus', { size: 20 })}</button>
+        </div>
+      </div>
+      <div class="field qf-month">
+        <label for="qf-month">Month</label>
+        <select class="select" id="qf-month" name="month">
+          <option value="">Not sure yet</option>
+          ${MONTHS.map((m, i) => html`<option value="${i + 1}">${m}</option>`)}
+        </select>
+      </div>
+    </div>
+    <p class="hint qf-hint" id="qf-stay-hint">From the day you land to the day you fly home.</p>
+    <fieldset class="qf-group">
+      <legend>Who is going?</legend>
+      <div class="qf-chips">
+        ${GROUP_CHOICES.map((g) => html`<label class="chip"><input type="radio" name="group" value="${g.id}">${icon(g.icon, { size: 18 })}${g.short}</label>`)}
+      </div>
+    </fieldset>
+    <button class="btn btn-lg qf-go" type="submit">Show treks that fit${icon('arrow-right', { size: 20 })}</button>
+    <p class="qf-alt">Or <a href="${u('plan/')}">answer one question at a time</a>, or <a href="${u('treks/')}">browse all ${content.treks.length} treks</a>.</p>
+  </form>`;
+}
 
 export function homePage(ctx) {
   const { u, content, config } = ctx;
   const featured = content.treks.slice(0, 8);
   const seasons = content.seasons || [];
 
+  const film = content.video?.hero;
   const body = html`
-<section class="hero">
+<section class="hero${film ? ' hero-film' : ''}" aria-labelledby="hero-title" data-hero>
+  ${film ? heroMedia(ctx, film) : ''}
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <p class="eyebrow"><span lang="ne">नमस्ते</span> · Trekking in Nepal</p>
-      <h1>Trek Nepal, <em>well looked after</em></h1>
-      <p class="lead">Tell us how long you have and how far you like to walk. We suggest a trek, plan it day by day, show where you sleep each night and who can help you.</p>
-      <div class="cluster hero-cta">
-        <a class="btn btn-lg" href="${u('plan/')}">${icon('calendar-check')}Plan my trek</a>
-        <a class="btn btn-lg btn-secondary" href="${u('treks/')}">${icon('mountain-snow')}See all ${content.treks.length} treks</a>
-      </div>
+      <h1 id="hero-title">Trek Nepal, <em>well looked after</em></h1>
+      <p class="lead">Tell us how long you are in Nepal, when you are coming and who is coming with you. We show you the treks that fit, and why.</p>
       <ul class="hero-points">
-        <li>${icon('check', { size: 18 })}Every trek planned day by day</li>
-        <li>${icon('check', { size: 18 })}Places to stay at every stop</li>
+        <li>${icon('check', { size: 18 })}${content.treks.length} treks, matched to your dates</li>
+        <li>${icon('check', { size: 18 })}Every day planned, every night's bed shown</li>
         <li>${icon('check', { size: 18 })}Free. No account needed.</li>
       </ul>
     </div>
-    <nav class="starter card" aria-labelledby="starter-title">
-      <p class="starter-step">Start here</p>
-      <h2 id="starter-title">How many days would you like to walk?</h2>
-      <div class="starter-choices">
-        ${DAY_CHOICES.map(
-          (c) => html`<a class="choice" href="${u(`plan/?step=level&days=${c.id}`)}"><span class="choice-text"><strong>${c.label}</strong><span>${c.sub}</span></span>${icon('chevron-right', { size: 24 })}</a>`,
-        )}
-      </div>
-    </nav>
+    ${quickFind(ctx)}
   </div>
-  <div class="hero-art">${raw(heroLandscape({ seed: 11 }))}</div>
+  ${film
+    ? html`<div class="wrap hero-foot">
+    <button class="hero-motion" type="button" data-hero-motion hidden>
+      <span class="hero-motion-on">${icon('pause', { size: 16 })}Pause the video</span>
+      <span class="hero-motion-off">${icon('play', { size: 16 })}Play the video</span>
+    </button>
+    <p class="hero-credit">${film.caption}. Video: <a href="${film.source}" rel="noopener">${film.author}</a>, <a href="${film.licenceUrl}" rel="noopener license">Pexels</a></p>
+  </div>`
+    : ''}
+  ${film ? html`<div class="hero-ridge">${raw(ridgeStrip({ seed: 23, height: 120 }))}</div>` : html`<div class="hero-art">${raw(heroLandscape({ seed: 11 }))}</div>`}
 </section>
-
-<section class="section how" aria-labelledby="how-title">
+${trailWalk(ctx)}
+<section class="section how" id="after-trail" aria-labelledby="how-title">
   <div class="wrap">
     ${sectionHead({ eyebrow: 'How it works', title: html`<span id="how-title">Three steps from "I would like to" to "I am going"</span>` })}
     <ol class="how-steps">
-      <li>${icon('message-circle-question', { size: 30 })}<h3><span class="how-n">1</span>Answer three questions</h3><p>How many days, how much walking, and which month. That is all we need to suggest treks that suit you.</p></li>
+      <li>${icon('message-circle-question', { size: 30 })}<h3><span class="how-n">1</span>Answer three questions</h3><p>How long you are in Nepal, which month, and who is coming. We rank every trek against them and tell you why each one fits.</p></li>
       <li>${icon('map', { size: 30 })}<h3><span class="how-n">2</span>Get your plan</h3><p>Each day set out in plain words: where you walk, how long it takes, where you sleep, and what it is likely to cost.</p></li>
       <li>${icon('handshake', { size: 30 })}<h3><span class="how-n">3</span>Go with good people</h3><p>Send the plan to arrange a guide, a porter or a whole trip. Print it, save it, or share it with your family.</p></li>
     </ol>

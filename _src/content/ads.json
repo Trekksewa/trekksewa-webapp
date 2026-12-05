@@ -1,0 +1,11 @@
+{
+  "checked": "2026-12-05",
+  "note": "Banner places on the home-page trail walk. null means the place is for sale and shows an \"Ad space\" banner that links to the partners page. An ad is { advertiser, headline, text, cta, url, theme, from, until }: url must be https, dates are YYYY-MM-DD and inclusive (the browser checks them, so no rebuild is needed when a campaign starts or ends), theme is one of sky, pine, marigold, rhodo, snow. Keep the headline under 40 characters, the text under 80 and the button under 26 so they fit; only the trailhead banner has room to show the text line. Every banner is marked Ad and its link carries rel=\"sponsored\". Advertisers never change which treks the finder suggests.",
+  "slots": {
+    "trailhead": null,
+    "signpost": null,
+    "bridge": null,
+    "teahouse": null,
+    "flags": null
+  }
+}

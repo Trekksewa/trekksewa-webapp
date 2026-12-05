@@ -37,6 +37,12 @@ export function loadContent(dir, { strict = false, featured = [] } = {}) {
   const osmHubs = readJson(join(dir, 'osm-hubs.json'), { hubs: {} });
   const photosDoc = readJson(join(dir, 'photos.json'), { photos: {}, regions: {}, home: [] });
   const market = readJson(join(dir, 'market.json'), { packages: [], fares: [] });
+  // the moving background of the home page: files in static/media/, with the credit
+  const video = readJson(join(dir, 'video.json'), null);
+  // our estimate of how busy each trail is in the main seasons (see the file's note)
+  const crowdsDoc = readJson(join(dir, 'crowds.json'), { treks: {} });
+  // banner places on the home-page trail walk (see templates/trailwalk.mjs)
+  const ads = readJson(join(dir, 'ads.json'), { slots: {} });
   const photoOf = (key) => (key && photosDoc.photos[key] ? { key, ...photosDoc.photos[key] } : null);
   // what it costs one person to reach the trail and get back, added up from researched fares
   const transportDoc = readJson(join(dir, 'transport.json'), { treks: {} });
@@ -106,6 +112,7 @@ export function loadContent(dir, { strict = false, featured = [] } = {}) {
       photo: photoOf(t.slug),
       package: (market.packages || []).find((x) => x.trek === t.slug) || null,
       transport: transportFor(t.slug),
+      crowd: crowdsDoc.treks?.[t.slug] || null,
     });
   }
 
@@ -158,9 +165,9 @@ export function loadContent(dir, { strict = false, featured = [] } = {}) {
   const positions = { total: places.length, osm: 0, own: 0, hidden: 0 };
   for (const p of places) positions[!p.located ? 'hidden' : p.coordSource === 'osm' ? 'osm' : 'own']++;
 
-  const sources = { services: osmServices.asOf || null, trails: osmTrails.asOf || null, hubs: osmHubs.asOf || null, photos: photosDoc.checked || null, market: market.checked || null };
+  const sources = { services: osmServices.asOf || null, trails: osmTrails.asOf || null, hubs: osmHubs.asOf || null, photos: photosDoc.checked || null, market: market.checked || null, crowds: crowdsDoc.checked || null };
   const photos = { all: Object.entries(photosDoc.photos || {}).map(([key, v]) => ({ key, ...v })), home: (photosDoc.home || []).map(photoOf).filter(Boolean) };
-  return { regions, regionMap, places, placeMap, treks, trekMap, permits: permitsDoc, permitMap, emergency, facts, positions, market, photos, hubs: osmHubs.hubs || {}, sources, warnings };
+  return { regions, regionMap, places, placeMap, treks, trekMap, permits: permitsDoc, permitMap, emergency, facts, positions, market, photos, video, ads, crowds: crowdsDoc, hubs: osmHubs.hubs || {}, sources, warnings };
 }
 
 function trekProblem(t, placeMap, regionMap) {

@@ -1,0 +1,28 @@
+{
+  "checked": "2026-12-05",
+  "hero": {
+    "caption": "Clouds over Machhapuchhre (Fishtail), the peak above Pokhara",
+    "title": "Clouds Moving over Mountains",
+    "author": "Kushal Rajkarnikar",
+    "source": "https://www.pexels.com/video/clouds-moving-over-mountains-14372030/",
+    "licence": "Pexels Licence",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "changes": "cut to a silent 12-second loop that fades into itself, cropped upright for phones, and compressed for the web",
+    "focus": "44% 50%",
+    "wide": {
+      "poster": "hero-fishtail-1280.jpg",
+      "posterSmall": "hero-fishtail-640.jpg",
+      "h264": "hero-fishtail-720.mp4",
+      "hevc": "hero-fishtail-720-hevc.mp4",
+      "width": 1280,
+      "height": 720
+    },
+    "tall": {
+      "poster": "hero-fishtail-tall.jpg",
+      "h264": "hero-fishtail-tall.mp4",
+      "hevc": "hero-fishtail-tall-hevc.mp4",
+      "width": 540,
+      "height": 960
+    }
+  }
+}

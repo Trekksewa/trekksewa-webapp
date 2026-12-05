@@ -11,6 +11,8 @@ const ICONS = [
   'arrow-left', 'arrow-right', 'bed-double', 'bookmark', 'calendar-days', 'calendar-plus', 'check', 'chevron-right', 'circle-check', 'clock', 'copy', 'footprints',
   'heart-pulse', 'info', 'list-checks', 'mail', 'map', 'message-circle', 'minus', 'mountain', 'pencil', 'plus', 'printer', 'send', 'share-2', 'shield-check', 'ticket',
   'triangle-alert', 'users', 'wallet', 'bus', 'plane', 'car', 'stethoscope', 'refresh-cw',
+  // the trek finder
+  'sliders-horizontal', 'sparkles', 'columns-3', 'x', 'cloud-rain', 'sun', 'mountain-snow', 'waves', 'flag', 'landmark', 'leaf',
 ];
 
 export function planPage(ctx) {
@@ -22,8 +24,8 @@ export function planPage(ctx) {
   <div data-plan-view>
     <div class="plan-step">
       <p class="plan-progress">Plan my trek</p>
-      <h1>Let us plan your trek, one step at a time</h1>
-      <p class="lead">A few simple questions, then a day-by-day plan: where you walk, where you sleep, who can help you and what it may cost.</p>
+      <h1>Find the trek that fits your trip</h1>
+      <p class="lead">A few simple questions: how long you are in Nepal, when, and who is coming. Then the treks that fit, why they fit, and a day-by-day plan for the one you choose.</p>
       <p class="plan-loading" data-plan-loading>${icon('refresh-cw', { size: 18 })} Getting things ready…</p>
     </div>
   </div>
@@ -37,8 +39,8 @@ export function planPage(ctx) {
   <template data-plan-icons>${ICONS.map((n) => html`<span data-i="${n}">${icon(n, { size: 22 })}</span>`)}</template>
 </div>`;
   return {
-    title: 'Plan My Trek in Nepal, Step by Step',
-    description: `Answer three simple questions and get a day-by-day Nepal trek plan: where you walk and sleep each night, who can guide you, what it costs and which permits you need. Free, from ${config.name}.`,
+    title: 'Find and Plan Your Trek in Nepal',
+    description: `Tell us how long you are in Nepal, which month and who is coming, and see which treks fit and why. Then get a day-by-day plan: where you walk and sleep, who can guide you, what it costs and which permits you need. Free, from ${config.name}.`,
     section: 'plan',
     bodyClass: 'plan-page',
     scripts: ['plan'],

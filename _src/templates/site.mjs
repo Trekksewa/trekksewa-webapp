@@ -179,7 +179,7 @@ ${head(ctx, { crumbs: [[null, 'Help']], title: 'Help and common questions', lead
 export function privacyPage(ctx) {
   const { u, config } = ctx;
   const body = html`
-${head(ctx, { crumbs: [[null, 'Privacy']], title: 'Privacy', lead: 'The short version: there are no accounts, no advertising and no tracking, and what you save stays on your device.', seed: 85 })}
+${head(ctx, { crumbs: [[null, 'Privacy']], title: 'Privacy', lead: 'The short version: there are no accounts, no advertising networks and no tracking, and what you save stays on your device.', seed: 85 })}
 <div class="wrap wrap-narrow section-tight"><div class="prose">
   <p class="small muted">Last updated ${longDate(config.contentReviewed)}.</p>
   <h2>What stays on your device</h2>
@@ -193,6 +193,8 @@ ${head(ctx, { crumbs: [[null, 'Privacy']], title: 'Privacy', lead: 'The short ve
     <li><strong>Hosting.</strong> The site is served by GitHub Pages, which keeps standard server logs.</li>
   </ul>
   <p>We use no analytics, no advertising networks, no social-media trackers and no cookies of our own.</p>
+  <h2>Banners on the trail walk</h2>
+  <p>The trail walk on the home page carries banners from advertisers, each marked “Ad”. They are part of the page itself: showing one sends nothing to the advertiser, and nothing about you is passed to them. Pressing a banner opens the advertiser's own website, which has its own privacy rules. Advertisers never change which treks we suggest.</p>
   <h2>Partner applications</h2>
   <p>If you apply to be listed as a guide, porter, agency or shop, the details you submit are used only to review your application, contact you and, with your approval, publish your profile. We do not sell or share applicant details. You can ask for your application or profile to be corrected or deleted at any time.</p>
   <p>Until online applications are switched on, the application form keeps your answers on your device only.</p>
@@ -278,10 +280,19 @@ ${head(ctx, { crumbs: [[null, 'Data and credits']], title: 'Data and credits', l
           ${photos.map((p) => html`<li><a href="${p.source}" rel="noopener">${p.caption || p.title}</a>, by ${p.author}. <a href="${p.licenceUrl}" rel="noopener license">${p.licence}</a>. Changes: ${p.changes || 'resized'}.</li>`)}
         </ul>`
     : ''}
+  ${content.video?.hero
+    ? html`<h2 id="video">Video</h2>
+        <p>The moving picture behind the home page is <a href="${content.video.hero.source}" rel="noopener">${content.video.hero.title}</a> by ${content.video.hero.author}, used under the <a href="${content.video.hero.licenceUrl}" rel="noopener license">${content.video.hero.licence}</a>. It shows ${content.video.hero.caption.charAt(0).toLowerCase()}${content.video.hero.caption.slice(1)}. Changes: ${content.video.hero.changes}. It is served from this site, not from Pexels.</p>`
+    : ''}
+  <h2 id="finder">How the trek finder decides</h2>
+  <p>The <a href="${ctx.u('plan/')}">trek finder</a> works out the days in Nepal each trek needs from its itinerary: the day you land, a day in Kathmandu to rest and arrange permits, travel to the trail and back, the trek at its usual pace, spare days, and the day you leave. It keeps two spare days for treks that start with a mountain flight, three in the monsoon months, and one for the rest. Those spare days, the weights given to each answer and the grades are our judgement, not official figures.</p>
+  ${content.crowds?.note ? html`<p>How busy each trail is: ${content.crowds.note}${content.crowds.checked ? ` Last reviewed ${longDate(content.crowds.checked)}.` : ''}</p>` : ''}
   <h2 id="medical">Medical references</h2>
   <ul>
     <li>Roach RC, Hackett PH, Oelz O, et al. <em>The 2018 Lake Louise Acute Mountain Sickness Score.</em> High Altitude Medicine &amp; Biology, 2018. The scoring used in the altitude sickness check.</li>
     <li>Luks AM, Auerbach PS, Freer L, et al. <em>Wilderness Medical Society Clinical Practice Guidelines for the Prevention and Treatment of Acute Altitude Illness.</em> Wilderness &amp; Environmental Medicine. The ascent-rate thresholds used in the acclimatization checker.</li>
+    <li>UIAA Medical Commission, Recommendation No. 9: ${ext('https://www.theuiaa.org/children-at-altitude/', 'Children at altitude')}. The sleeping-height limits the trek finder uses for families with young children.</li>
+    <li>${ext('https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html', 'CDC Yellow Book: High-altitude travel and altitude illness')}. The ascent guidance behind the finder's rule that a trek is never shortened to fit your time.</li>
     <li>${ext('https://www.himalayanrescue.org/', 'Himalayan Rescue Association')} for practical guidance to trekkers in Nepal.</li>
     <li>${ext('https://ippg.net/', 'International Porter Protection Group')} for the porter welfare guidelines behind our fair-trek standards.</li>
   </ul>
@@ -292,7 +303,7 @@ ${head(ctx, { crumbs: [[null, 'Data and credits']], title: 'Data and credits', l
   <ul>
     <li>Typefaces: ${ext('https://fonts.google.com/specimen/Fraunces', 'Fraunces')} and ${ext('https://fonts.google.com/specimen/Figtree', 'Figtree')}, both under the SIL Open Font Licence.</li>
     <li>Icons: ${ext('https://lucide.dev/', 'Lucide')} (ISC licence).</li>
-    <li>The mountain artwork and the height profiles are drawn by our own code.${photos.length ? ' The photographs are credited above.' : ' No photographs or third-party illustrations are used.'}</li>
+    <li>The mountain artwork and the height profiles are drawn by our own code.${photos.length || content.video?.hero ? ` The ${[photos.length ? 'photographs' : '', content.video?.hero ? 'home-page video' : ''].filter(Boolean).join(' and ')} ${photos.length ? 'are' : 'is'} credited above.` : ' No photographs or third-party illustrations are used.'}</li>
   </ul>
 </div></div>`;
   return { title: 'Data and Credits', description: `Sources, licences and medical references behind ${config.name}.`, section: 'about', crumbs: [[null, 'Data and credits']], body };

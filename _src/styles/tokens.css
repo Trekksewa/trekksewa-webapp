@@ -1,6 +1,6 @@
-/* Design tokens. Light values first; the dark theme overrides the same names below.
-   Palette: lokta-paper neutrals, glacier teal for actions, marigold for highlights,
-   rhododendron red reserved for emergencies and warnings. */
+/* Design tokens. Light values first; the dark theme (only when chosen) overrides the same names.
+   Palette: morning-mist neutrals, pine green for actions, glacier blue for links and sky,
+   marigold for small highlights, rhododendron red reserved for emergencies and warnings. */
 
 @font-face {
   font-family: 'Fraunces';
@@ -26,28 +26,37 @@
   --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', sans-serif;
   --font-ne: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', sans-serif;
 
-  /* surfaces */
-  --paper: #fbf8f1;
-  --paper-2: #f5f0e5;
-  --paper-3: #ece5d6;
+  /* surfaces: morning mist and meadow tints, never dark */
+  --paper: #f6faf9;
+  --paper-2: #eaf4f0;
+  --paper-3: #dcebe5;
   --card: #ffffff;
-  --line: #e3dbca;
-  --line-strong: #cdc3ae;
+  --line: #d3e3dc;
+  --line-strong: #b3cbc1;
 
-  /* ink */
-  --ink: #16232b;
-  --ink-2: #3b4a53;
-  --ink-3: #4a5760; /* 7:1 on paper: older eyes need more than the 4.5:1 minimum */
+  /* ink: a deep pine green-grey, softer than black */
+  --ink: #13302b;
+  --ink-2: #33504a;
+  --ink-3: #415a54; /* 7:1 on paper: older eyes need more than the 4.5:1 minimum */
 
-  /* brand */
-  --teal-900: #073b3d;
-  --teal-800: #094a4c;
-  --teal-700: #0b5d5e;
-  --teal-600: #0f7173;
-  --teal-500: #17898a;
-  --teal-300: #7fc4c0;
-  --teal-100: #d7edea;
-  --teal-50: #edf6f4;
+  /* brand: pine green for actions, glacier blue for links and the sky, marigold for small
+     highlights (the sun, the flags) */
+  --pine-900: #0f4a30;
+  --pine-800: #165c3c;
+  --pine-700: #1d7349;
+  --pine-600: #26905b;
+  --pine-500: #3aa86e;
+  --pine-300: #93d4ad;
+  --pine-100: #d6efe0;
+  --pine-50: #edf8f2;
+  --sky-900: #0c3554;
+  --sky-800: #124c77;
+  --sky-700: #19649a;
+  --sky-600: #2280bd;
+  --sky-500: #3d9fdc;
+  --sky-300: #9fd3f2;
+  --sky-100: #dbeffa;
+  --sky-50: #f0f8fd;
   --gold-700: #8f5a05;
   --gold-600: #b87407;
   --gold-500: #e9a31b;
@@ -71,21 +80,23 @@
   /* roles */
   --bg: var(--paper);
   --surface: var(--card);
-  --accent: var(--teal-700);
-  --accent-strong: var(--teal-800);
-  --accent-soft: var(--teal-50);
+  --accent: var(--pine-700);
+  --accent-strong: var(--pine-800);
+  --accent-soft: var(--pine-50);
   --on-accent: #ffffff;
-  --link: var(--teal-700);
+  --link: var(--sky-700);
   --focus: #1a8fe3;
-  --band: #0a4b4d; /* deep section background; the front ridge of the hero melts into it */
-  --band-2: #0d5a5c;
-  --on-band: #f3f8f6;
-  --on-band-2: #bfdbd8;
-  --chart: var(--teal-600);
+  /* feature bands: a pale glacier sky, with dark ink on top */
+  --band: #e3f1f8;
+  --band-2: #d3e9f4;
+  --on-band: var(--ink);
+  --on-band-2: var(--ink-2);
+  --footer-bg: #e6f2ec;
+  --chart: var(--pine-600);
 
-  --shadow-1: 0 1px 2px rgb(40 30 10 / 0.06), 0 2px 8px rgb(40 30 10 / 0.05);
-  --shadow-2: 0 2px 4px rgb(40 30 10 / 0.06), 0 10px 28px rgb(40 30 10 / 0.1);
-  --shadow-3: 0 8px 18px rgb(20 30 30 / 0.12), 0 24px 60px rgb(20 30 30 / 0.18);
+  --shadow-1: 0 1px 2px rgb(19 48 43 / 0.06), 0 2px 8px rgb(19 48 43 / 0.05);
+  --shadow-2: 0 2px 4px rgb(19 48 43 / 0.06), 0 10px 28px rgb(19 48 43 / 0.09);
+  --shadow-3: 0 8px 18px rgb(19 48 43 / 0.1), 0 24px 60px rgb(19 48 43 / 0.14);
 
   --r-1: 6px;
   --r-2: 10px;
@@ -118,34 +129,34 @@
   --header-h: 64px;
   --tabbar-h: 0px;
 
-  /* landscape artwork */
-  --sky-top: #fbf8f1;
-  --sky-low: #f9ecd6;
-  --sky-glow: #f6ddb8;
-  --sun: #f1b540;
+  /* landscape artwork: a clear morning over green hills */
+  --sky-top: #d9eefa;
+  --sky-low: #eef8fc;
+  --sky-glow: #fdf4dc;
+  --sun: #f6c24a;
   --star: transparent;
-  --haze: #f6e6cb;
+  --haze: #e6f2f6;
   --snow: #ffffff;
-  --ridge-far-top: #eef4f4;
-  --ridge-far: #bcd3d7;
-  --ridge-4: #97babd;
-  --ridge-3: #5d999b;
-  --ridge-2: #277073;
-  --ridge-1: var(--band);
+  --ridge-far-top: #f3f9fc;
+  --ridge-far: #b9d7e7;
+  --ridge-4: #94c1d3;
+  --ridge-3: #79b49c;
+  --ridge-2: #4f9a6c;
+  --ridge-1: #3d8a5c;
   --chorten: #fbf7ec;
   --chorten-shade: #ddd5c1;
-  --flag-line: #4d4036;
+  --flag-line: #6d6152;
   --flag-blue: #2f6db5;
   --flag-white: #fdfbf4;
   --flag-red: #c2253a;
   --flag-green: #2f8f5b;
   --flag-yellow: #e9a31b;
   --strip-1: var(--paper);
-  --strip-2: #dfe9e4;
-  --strip-3: #c9dcd9;
+  --strip-2: #dcefe5;
+  --strip-3: #c4e2d2;
 
-  --logo-a: #0b5d5e;
-  --logo-b: #17898a;
+  --logo-a: #1d7349;
+  --logo-b: #3d9fdc;
   --logo-sun: #e9a31b;
 }
 

@@ -13,6 +13,12 @@
   .site-footer,
   .tabbar,
   .hero-art,
+  .hero-media,
+  .hero-scrim,
+  .hero-foot,
+  .hero-ridge,
+  .tw,
+  .quick-find,
   .ridge-strip,
   .map,
   .no-print,
@@ -28,6 +34,15 @@
   .page-head {
     background: none;
     padding: 0 0 1rem;
+  }
+  .hero-film,
+  .hero-film .hero-copy h1,
+  .hero-film .hero-copy .lead,
+  .hero-film .hero-points {
+    min-height: 0;
+    background: none;
+    color: #000;
+    text-shadow: none;
   }
   .card,
   .trek-card,

@@ -73,11 +73,11 @@
 .dropzone:hover,
 .dropzone.is-over,
 .dropzone:has(input:focus-visible) {
-  border-color: var(--teal-600);
-  background: var(--teal-50);
+  border-color: var(--pine-600);
+  background: var(--pine-50);
 }
 .dropzone .icon {
-  color: var(--teal-600);
+  color: var(--pine-600);
 }
 .dropzone strong {
   font-size: 1.1rem;
@@ -291,8 +291,8 @@
 .budget-result {
   display: grid;
   gap: 0.6rem;
-  background: var(--teal-50);
-  border-color: color-mix(in srgb, var(--teal-600) 35%, var(--line));
+  background: var(--pine-50);
+  border-color: color-mix(in srgb, var(--pine-600) 35%, var(--line));
 }
 .budget-result p {
   margin: 0;
@@ -307,7 +307,7 @@
 }
 .budget-lines td {
   padding: 0.5rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--teal-600) 18%, var(--line));
+  border-bottom: 1px solid color-mix(in srgb, var(--pine-600) 18%, var(--line));
 }
 .budget-lines small {
   display: block;
@@ -332,7 +332,7 @@
   background: var(--paper-2);
 }
 .cash-note .icon {
-  color: var(--teal-600);
+  color: var(--pine-600);
 }
 
 /* ---------- compare ---------- */
@@ -428,7 +428,7 @@
   margin-top: 1rem;
   padding: 1rem 1.1rem;
   border-radius: var(--r-2);
-  background: var(--teal-50);
+  background: var(--pine-50);
 }
 .ins-result p {
   margin: 0;
@@ -497,7 +497,7 @@
 }
 .o2-field input[type='range'] {
   width: 100%;
-  accent-color: var(--teal-600);
+  accent-color: var(--pine-600);
   height: 2.75rem;
 }
 .o2-presets .chip {
@@ -559,8 +559,8 @@
   height: 4.5rem;
   margin-bottom: 1.25rem;
   border-radius: 50%;
-  background: var(--teal-50);
-  color: var(--teal-700);
+  background: var(--pine-50);
+  color: var(--pine-700);
 }
 .status-page .card strong {
   display: flex;

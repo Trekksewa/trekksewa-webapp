@@ -1,7 +1,8 @@
-// Plan my trek: one question per screen, then a complete plan on one page.
-// Everything about a plan lives in the address (?trek=…&start=…&people=…&help=…), so the
-// browser's Back button works, a plan can be bookmarked or shared as a link, and nothing has
-// to be remembered between visits.
+// Plan my trek: a few questions, one per screen, then the treks that fit (with the reasons,
+// the near misses and a side-by-side comparison), then a complete plan for the chosen trek.
+// Everything lives in the address (?stay=…&month=…&trek=…&start=…), so the browser's Back
+// button works, a search or a plan can be bookmarked or shared as a link, and nothing has to be
+// remembered between visits. Answers are also kept on this device to fill the forms next time.
 
 import { $, h } from '../lib/dom.js';
 import { url } from '../lib/site.js';
@@ -9,7 +10,8 @@ import * as store from '../lib/store.js';
 import { toast, share, copyText, download } from '../lib/ui.js';
 import { requestChannel, submitTripRequest } from '../lib/backend.js';
 import { MONTHS, num } from '../../lib/format.mjs';
-import { DAY_CHOICES, LEVEL_CHOICES, HELP_CHOICES, suggest, walkStats, helpOptions, estimate, permitTotal, startIdeas, isoDate, parseDate, addDays } from '../../lib/plan.mjs';
+import { HELP_CHOICES, walkStats, helpOptions, estimate, permitTotal, startIdeas, isoDate, parseDate, addDays } from '../../lib/plan.mjs';
+import { match, check, readAnswers, answerParams, saidLine, tripDays, STAY_MIN, STAY_MAX, STAY_DEFAULT, GROUP_CHOICES, KID_CHOICES, LEVEL_CHOICES, ALT_CHOICES, LIKE_CHOICES, BUDGET_CHOICES } from '../../lib/match.mjs';
 
 const root = $('[data-plan]');
 if (root) init();
@@ -31,6 +33,7 @@ function init() {
   const usd = (v) => `USD ${num(v)}`;
   const range = (lo, hi) => (lo === hi ? usd(lo) : `${usd(lo)} to ${num(hi)}`);
   const list = (items) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+  const ANSWER_KEYS = ['stay', 'days', 'month', 'group', 'kids', 'level', 'alt', 'likes', 'fly', 'budget'];
 
   // ------------------------------------------------------------------ data
   const cache = {};
@@ -43,10 +46,8 @@ function init() {
     const q = new URLSearchParams(location.search);
     const draft = store.get('plan-draft', {});
     return {
-      step: q.get('step') || '',
-      days: q.get('days') || '',
-      level: q.get('level') || '',
-      month: clamp(Number(q.get('month')) || 0, 0, 12),
+      step: q.get('step') === 'days' ? 'stay' : q.get('step') || '',
+      ...readAnswers(q),
       trek: q.get('trek') || '',
       start: /^\d{4}-\d{2}-\d{2}$/.test(q.get('start') || '') ? q.get('start') : '',
       people: clamp(Number(q.get('people')) || draft.people || 2, 1, 16),
@@ -57,7 +58,9 @@ function init() {
   let state = read();
   function address(s) {
     const q = new URLSearchParams();
-    for (const k of ['step', 'days', 'level', 'month', 'trek', 'start', 'help']) if (s[k]) q.set(k, s[k]);
+    if (s.step) q.set('step', s.step);
+    for (const [k, v] of answerParams(s)) q.set(k, v);
+    for (const k of ['trek', 'start', 'help']) if (s[k]) q.set(k, s[k]);
     if (s.trek) {
       q.set('people', s.people);
       if (s.spare !== 1) q.set('spare', s.spare);
@@ -65,13 +68,18 @@ function init() {
     const text = q.toString();
     return text ? `?${text}` : location.pathname;
   }
-  function go(patch, { replace = false } = {}) {
+  // answers are remembered so they are still marked when someone steps back, and so the home
+  // page's quick finder starts where they left off
+  const remember = () => {
+    const kept = store.get('plan-draft', {});
+    const answers = Object.fromEntries(ANSWER_KEYS.map((k) => [k, state[k]]));
+    store.set('plan-draft', { ...kept, ...answers, people: state.people });
+  };
+  function go(patch, { replace = false, draw = true } = {}) {
     state = { ...state, ...patch };
     history[replace ? 'replaceState' : 'pushState'](null, '', address(state));
-    // remembered so an answer is still marked when someone steps back to a question
-    const kept = store.get('plan-draft', {});
-    store.set('plan-draft', { ...kept, people: state.people, ...(state.days ? { days: state.days } : {}), ...(state.level ? { level: state.level } : {}), ...(patch.month !== undefined ? { month: state.month } : {}) });
-    render(true);
+    remember();
+    if (draw) render(true);
   }
   const given = (key) => state[key] || store.get('plan-draft', {})[key] || '';
   window.addEventListener('popstate', () => {
@@ -80,17 +88,17 @@ function init() {
   });
 
   // which screen: an explicit step, else the first thing a chosen trek still needs
-  const stepOf = (s) => s.step || (s.trek ? (!s.start ? 'date' : !s.help ? 'help' : 'summary') : 'days');
-  const FINDER = ['days', 'level', 'month', 'choose'];
+  const stepOf = (s) => s.step || (s.trek ? (!s.start ? 'date' : !s.help ? 'help' : 'summary') : 'stay');
+  const FINDER = ['stay', 'month', 'group', 'level', 'likes', 'choose'];
   const PLAN = ['date', 'help', 'summary'];
   function progress(step) {
-    const fromFinder = Boolean(state.days || state.level || state.month) || FINDER.includes(step);
+    const fromFinder = ANSWER_KEYS.some((k) => (Array.isArray(state[k]) ? state[k].length : state[k])) || FINDER.includes(step);
     const steps = fromFinder ? [...FINDER, ...PLAN] : PLAN;
     return { n: steps.indexOf(step) + 1, total: steps.length };
   }
 
   // ------------------------------------------------------------------ building blocks
-  function shell(step, { title, lead, body, back, wide = false }) {
+  function shell(step, { title, lead, body, back, wide = false, skip = false }) {
     const { n, total } = progress(step);
     const el = h(
       'div',
@@ -100,7 +108,15 @@ function init() {
       h('h1', { tabindex: '-1' }, title),
       lead ? h('p', { class: 'lead' }, lead) : null,
       ...[body].flat(),
-      back ? h('div', { class: 'plan-nav' }, h('button', { type: 'button', class: 'btn btn-secondary btn-lg', onclick: back }, ic('arrow-left', 20), 'Back')) : null,
+      back || skip
+        ? h(
+            'div',
+            { class: 'plan-nav' },
+            back ? h('button', { type: 'button', class: 'btn btn-secondary btn-lg', onclick: back }, ic('arrow-left', 20), 'Back') : null,
+            // after the first two answers, the treks are always one tap away
+            skip ? h('button', { type: 'button', class: 'link-btn plan-skip', onclick: () => go({ step: 'choose' }) }, 'Skip the rest and see the treks', ic('arrow-right', 18)) : null,
+          )
+        : null,
     );
     el.dataset.step = step;
     return el;
@@ -134,106 +150,439 @@ function init() {
       h('button', { type: 'button', class: 'btn btn-lg', onclick: () => location.reload() }, ic('refresh-cw', 20), 'Try again'),
     );
 
-  // ------------------------------------------------------------------ the three questions
-  function stepDays(treks) {
+  // a number with large minus and plus buttons; the field can also be typed into
+  function dayStepper(id, value, onchange, { label = 'Days in Nepal' } = {}) {
+    const input = h('input', { class: 'input input-lg stay-input', id, type: 'number', inputmode: 'numeric', min: String(STAY_MIN), max: String(STAY_MAX), placeholder: String(STAY_DEFAULT), value: value ? String(value) : '' });
+    const set = (v) => {
+      input.value = String(clamp(v, STAY_MIN, STAY_MAX));
+      onchange(Number(input.value));
+    };
+    input.addEventListener('input', () => {
+      const v = Math.round(Number(input.value));
+      onchange(input.value && v >= STAY_MIN && v <= STAY_MAX ? v : 0);
+    });
+    const btn = (d, name) => h('button', { type: 'button', class: 'stepper-btn', 'aria-label': `${d < 0 ? 'One day fewer' : 'One day more'}`, onclick: () => set((Number(input.value) || STAY_DEFAULT) + (input.value ? d : 0)) }, ic(name, 24));
+    return { el: h('div', { class: 'stepper stay-stepper', role: 'group', 'aria-label': label }, btn(-1, 'minus'), input, btn(1, 'plus')), input, set };
+  }
+
+  // ------------------------------------------------------------------ the questions
+  function stepStay(treks) {
+    let picked = Number(given('stay')) || 0;
+    const next = h('button', { type: 'button', class: 'btn btn-lg', disabled: picked ? null : true, onclick: () => go({ stay: picked, days: '', step: 'month' }) }, 'Continue', ic('arrow-right', 20));
+    const said = h('p', { class: 'plan-said', 'aria-live': 'polite' });
+    const paint = () => {
+      next.disabled = !picked;
+      for (const b of quick) b.classList.toggle('is-on', Number(b.dataset.n) === picked);
+      // a sense of what that length of stay holds, from the catalogue itself
+      const fit = picked ? treks.filter((t) => tripDays(t).comfortable <= picked).length : 0;
+      said.textContent = picked ? `${picked} days in Nepal leaves room for ${fit === treks.length ? 'any' : fit} of our ${treks.length} treks, with travel and spare days counted.` : '';
+    };
+    const stepper = dayStepper('plan-stay', picked, (v) => {
+      picked = v;
+      paint();
+    });
+    const quick = [7, 10, 14, 18, 21, 30].map((n) =>
+      h('button', { type: 'button', class: 'chip', 'data-n': String(n), onclick: () => stepper.set(n) }, n === 7 ? 'A week' : n === 14 ? 'Two weeks' : n === 21 ? 'Three weeks' : n === 30 ? 'A month' : `${n} days`),
+    );
     const picker = h('select', { class: 'select select-lg', id: 'plan-known', 'aria-label': 'Choose a trek' }, h('option', { value: '' }, 'Choose a trek…'), ...treks.map((t) => h('option', { value: t.s }, t.n)));
     picker.addEventListener('change', () => picker.value && go({ trek: picker.value, step: 'date' }));
-    return shell('days', {
-      title: 'How many days would you like to walk?',
-      lead: 'Count only the days on the trail. Getting to Nepal and back comes on top.',
+    const el = shell('stay', {
+      title: 'How many days will you be in Nepal?',
+      lead: 'Count from the day you land to the day you fly home. We set aside the days for getting to the trail, resting and spare days ourselves.',
       body: [
-        h('div', { class: 'choices' }, ...DAY_CHOICES.map((c) => choice({ label: c.label, sub: c.sub, selected: given('days') === c.id, onpick: () => go({ days: c.id, step: 'level' }) }))),
+        h('div', { class: 'field field-lg' }, h('label', { for: 'plan-stay' }, 'Days in Nepal'), stepper.el),
+        h('div', { class: 'cluster stay-quick', role: 'group', 'aria-label': 'Common lengths' }, ...quick),
+        said,
+        h('div', { class: 'plan-next plan-next-split' }, next, h('button', { type: 'button', class: 'btn btn-lg btn-ghost', onclick: () => go({ stay: 0, days: '', step: 'month' }) }, 'I do not know yet')),
         h('div', { class: 'plan-aside' }, h('label', { for: 'plan-known' }, 'Already know which trek you want?'), picker),
       ],
     });
+    paint();
+    return el;
   }
-  function stepLevel() {
-    return shell('level', {
-      title: 'How much walking feels right for you?',
-      lead: 'There is no wrong answer. A slow, steady walker enjoys the mountains more than a tired fast one.',
-      body: h('div', { class: 'choices' }, ...LEVEL_CHOICES.map((c) => choice({ label: c.label, sub: c.sub, selected: given('level') === c.id, onpick: () => go({ level: c.id, step: 'month' }) }))),
-      back: () => go({ step: 'days' }),
-    });
-  }
+
   const SEASON = ['Cold and clear', 'Cold and clear', 'Spring begins', 'Spring flowers', 'Warm and hazy', 'Rains begin', 'Monsoon rain', 'Monsoon rain', 'Rains ease', 'Clear skies', 'Clear and cool', 'Cold and quiet'];
   const POPULAR = new Set([3, 4, 10, 11]);
   function stepMonth() {
     return shell('month', {
-      title: 'When would you like to go?',
-      lead: 'October, November, March and April have the most settled weather, and are the busiest.',
+      title: 'Which month are you going?',
+      lead: 'October, November, March and April have the most settled weather, and are the busiest. In the monsoon, a few rain-shadow valleys come into their own.',
       body: [
         h(
           'div',
           { class: 'choices choices-months' },
-          ...MONTHS.map((m, i) => choice({ label: m, sub: SEASON[i], badge: POPULAR.has(i + 1) ? 'Popular' : '', selected: Number(given('month')) === i + 1, onpick: () => go({ month: i + 1, step: 'choose' }) })),
+          ...MONTHS.map((m, i) => choice({ label: m, sub: SEASON[i], badge: POPULAR.has(i + 1) ? 'Popular' : '', selected: Number(given('month')) === i + 1, onpick: () => go({ month: i + 1, step: 'group' }) })),
         ),
-        h('div', { class: 'choices' }, choice({ label: 'I can go at any time', sub: 'Show me treks for every season', selected: false, onpick: () => go({ month: 0, step: 'choose' }) })),
+        h('div', { class: 'choices' }, choice({ label: 'I do not know yet', sub: 'Show me treks for every season', selected: false, onpick: () => go({ month: 0, step: 'group' }) })),
+      ],
+      back: () => go({ step: 'stay' }),
+    });
+  }
+
+  function stepGroup() {
+    const family = state.group === 'family';
+    const kids = family
+      ? h(
+          'div',
+          { class: 'plan-follow' },
+          h('h2', { class: 'plan-follow-title', id: 'kids-q' }, 'How old is the youngest?'),
+          h('p', {}, 'Children feel the altitude like adults do, but younger ones cannot always tell you. This sets how high we go.'),
+          h('div', { class: 'choices', role: 'group', 'aria-labelledby': 'kids-q' }, ...KID_CHOICES.map((k) => choice({ label: k.label, sub: k.sub, selected: given('kids') === k.id, onpick: () => go({ kids: k.id, step: 'level' }) }))),
+        )
+      : null;
+    const el = shell('group', {
+      title: 'Who is going?',
+      lead: 'This changes which treks suit you, how high we suggest you sleep, and how the costs are shared.',
+      body: [
+        h(
+          'div',
+          { class: 'choices' },
+          ...GROUP_CHOICES.map((g) =>
+            choice({
+              label: g.label,
+              sub: g.sub,
+              selected: (state.group || given('group')) === g.id,
+              // a family answers one more question here before moving on
+              onpick: () => (g.id === 'family' ? go({ group: 'family' }, { replace: true }) : go({ group: g.id, kids: '', step: 'level' })),
+            }),
+          ),
+          choice({ label: 'I would rather not say', selected: false, onpick: () => go({ group: '', kids: '', step: 'level' }) }),
+        ),
+        kids,
+      ],
+      back: () => go({ step: 'month' }),
+      skip: true,
+    });
+    if (family) requestAnimationFrame(() => $('.plan-follow', el)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    return el;
+  }
+
+  function stepLevel() {
+    return shell('level', {
+      title: 'How much walking feels right?',
+      lead: 'There is no wrong answer. Fitness does not protect you from the altitude, so every plan climbs slowly whatever you choose.',
+      body: h(
+        'div',
+        { class: 'choices' },
+        ...LEVEL_CHOICES.map((c) => choice({ label: c.label, sub: c.sub, selected: given('level') === c.id, onpick: () => go({ level: c.id, step: 'likes' }) })),
+        choice({ label: 'I am not sure', sub: 'We lean towards the middle grades and tell you how hard each one is', selected: false, onpick: () => go({ level: '', step: 'likes' }) }),
+      ),
+      back: () => go({ step: 'group' }),
+      skip: true,
+    });
+  }
+
+  function stepLikes() {
+    const chosen = new Set(state.likes.length ? state.likes : given('likes') || []);
+    const boxes = LIKE_CHOICES.map((c) => {
+      const box = h('input', { type: 'checkbox', value: c.id, checked: chosen.has(c.id) || null });
+      box.addEventListener('change', () => (box.checked ? chosen.add(c.id) : chosen.delete(c.id)));
+      return h('label', { class: 'chip chip-lg' }, box, ic(c.icon, 20), c.label);
+    });
+    return shell('likes', {
+      title: 'Anything you would especially like?',
+      lead: 'Choose as many as you like, or none. We use these to order the treks that fit, never to hide one.',
+      body: [
+        h('fieldset', { class: 'likes' }, h('legend', { class: 'sr-only' }, 'Things you would like on your trek'), h('div', { class: 'cluster likes-chips' }, ...boxes)),
+        h('div', { class: 'plan-next' }, h('button', { type: 'button', class: 'btn btn-lg', onclick: () => go({ likes: [...chosen], step: 'choose' }) }, 'Show the treks that fit', ic('arrow-right', 20))),
       ],
       back: () => go({ step: 'level' }),
     });
   }
 
-  // ------------------------------------------------------------------ suggestions
-  function pickCard(r, { headingTag = 'h2' } = {}) {
+  // ------------------------------------------------------------------ the treks that fit
+  const compare = new Set();
+  // the trek whose one-change button was just pressed: shown and scrolled to after the redraw
+  let spotlight = '';
+  const SEASON_WORD = (t, m) => (t.best.includes(m) ? ['best', 'Best month'] : t.good.includes(m) ? ['good', 'Good month'] : ['hard', 'Hard month']);
+
+  function pickCard(r, { size = 'big', headingTag = 'h3', onCompare } = {}) {
     const t = r.trek;
+    const a = state;
     const media = t.ph
       ? h('img', { class: 'pick-photo', src: url(`photos/${t.ph.f}`), alt: t.ph.a || '', loading: 'lazy', width: '720', height: '480', style: `object-position:${t.ph.o || '50% 50%'}` })
       : h('div', { class: 'pick-photo pick-photo-none', 'aria-hidden': 'true' }, ic('mountain', 44));
+    const need = r.need;
+    const season = a.month ? SEASON_WORD(t, a.month) : null;
+    const box = h('input', { type: 'checkbox', checked: compare.has(t.s) || null, 'aria-label': `Compare ${t.n}` });
+    box.addEventListener('change', () => {
+      if (box.checked && compare.size >= 3) {
+        box.checked = false;
+        toast('You can compare up to three treks at a time.');
+        return;
+      }
+      box.checked ? compare.add(t.s) : compare.delete(t.s);
+      onCompare?.();
+    });
+    const broken = r.broken[0];
     return h(
       'article',
-      { class: 'pick card' },
+      { class: `pick card pick-${size}`, 'data-trek': t.s },
       media,
       h(
         'div',
         { class: 'pick-body' },
-        h('p', { class: 'pick-region' }, t.rn),
-        h(headingTag, {}, t.n),
-        t.tag ? h('p', { class: 'pick-tag' }, t.tag) : null,
-        h('ul', { class: 'facts' }, fact('calendar-days', `${t.d} days`), r.stats.walkingDays ? fact('footprints', `${hrs(r.stats.typical)} a day`) : null, fact('mountain', `Highest night ${num(t.hi)} m`), t.pk ? fact('wallet', `Guided from about ${usd(t.pk[0])}`) : null),
-        r.why.length ? h('ul', { class: 'why' }, ...r.why.map((w) => fact('check', w))) : null,
-        r.care.length ? h('ul', { class: 'care' }, ...r.care.map((w) => fact('triangle-alert', w))) : null,
+        h(
+          'div',
+          { class: 'pick-top' },
+          h('p', { class: 'pick-region' }, t.rn),
+          broken ? h('span', { class: 'fit fit-near' }, ic('sliders-horizontal', 16), broken.fix || 'Almost') : r.of ? h('span', { class: `fit fit-${r.label === 'Great fit' ? 'great' : r.label === 'Good fit' ? 'good' : 'maybe'}` }, ic(r.label === 'Great fit' ? 'sparkles' : 'check', 16), r.label, h('span', { class: 'fit-count' }, ` · fits ${r.fits} of your ${r.of} ${r.of === 1 ? 'answer' : 'answers'}`)) : null,
+        ),
+        h(headingTag, {}, h('a', { href: url(`treks/${t.s}/`) }, t.n)),
+        t.tag && size === 'big' ? h('p', { class: 'pick-tag' }, t.tag) : null,
+        h(
+          'ul',
+          { class: 'facts' },
+          fact('calendar-days', `${t.d} days on the trail${a.stay ? `, ${need.comfortable} in Nepal` : ''}`),
+          fact('mountain', `Highest night ${num(t.hi)} m`),
+          r.stats.walkingDays ? fact('footprints', `${hrs(r.stats.typical)} a day · ${t.g}`) : fact('footprints', t.g),
+          season ? h('li', { class: `season season-${season[0]}` }, ic(season[0] === 'hard' ? 'cloud-rain' : 'sun', 18), h('span', {}, `${MONTHS[a.month - 1]}: ${season[1].toLowerCase()}`)) : t.pk ? fact('wallet', `Guided from about ${usd(t.pk[0])}`) : null,
+        ),
+        broken ? h('p', { class: 'near-why' }, ic('info', 18), h('span', {}, broken.text)) : null,
+        r.why.length ? h('ul', { class: 'why' }, ...r.why.slice(0, size === 'big' ? 3 : 2).map((w) => fact('check', w))) : null,
+        r.care.length ? h('ul', { class: 'care' }, ...r.care.slice(0, size === 'big' ? 2 : 1).map((w) => fact('triangle-alert', w))) : null,
         h(
           'div',
           { class: 'pick-actions' },
-          h('button', { type: 'button', class: 'btn btn-lg', onclick: () => go({ trek: t.s, step: 'date' }) }, 'Plan this trek', ic('arrow-right', 20)),
-          h('a', { class: 'btn btn-lg btn-secondary', href: url(`treks/${t.s}/`) }, 'Read the full guide'),
+          h('button', { type: 'button', class: `btn${size === 'big' ? ' btn-lg' : ''}`, onclick: () => go({ trek: t.s, step: 'date' }) }, 'Plan this trek', ic('arrow-right', 20)),
+          h('a', { class: `btn btn-secondary${size === 'big' ? ' btn-lg' : ''}`, href: url(`treks/${t.s}/`) }, 'Read the guide'),
+          h('label', { class: 'compare-tick' }, box, h('span', {}, 'Compare')),
         ),
       ),
     );
   }
-  function stepChoose(treks) {
-    const answers = { days: state.days, level: state.level, month: state.month };
-    const results = suggest(treks, answers);
-    const good = results.filter((r) => !r.hardMonth);
-    const shown = (good.length ? good : results).slice(0, 3);
-    const more = results.filter((r) => !shown.includes(r));
-    const said = [DAY_CHOICES.find((c) => c.id === state.days)?.sub, LEVEL_CHOICES.find((c) => c.id === state.level)?.label.toLowerCase(), state.month ? MONTHS[state.month - 1] : ''].filter(Boolean).join(' · ');
-    const moreBox = h('div', { class: 'picks', hidden: true });
-    const moreBtn = more.length
-      ? h(
-          'button',
-          {
-            type: 'button',
-            class: 'btn btn-secondary btn-lg',
-            onclick: () => {
-              moreBox.replaceChildren(...more.map((r) => pickCard(r)));
-              moreBox.hidden = false;
-              moreBtn.hidden = true;
-            },
-          },
-          `Show ${more.length} more ${more.length === 1 ? 'trek' : 'treks'} that could suit you`,
-        )
-      : null;
-    const empty = !results.length
-      ? note('plain', h('p', {}, h('strong', {}, 'No trek matches all three answers.'), ' Try a different length or month, or look through every trek.'), h('p', {}, h('a', { class: 'btn btn-secondary', href: url('treks/') }, 'See all treks')))
-      : null;
-    return shell('choose', {
-      wide: true,
-      title: results.length ? (shown.length === 1 ? 'This trek suits you' : 'These treks suit you') : 'Nothing quite fits',
-      lead: said ? `You said: ${said}.` : 'Here are the treks we would start with.',
-      body: [empty, !good.length && results.length ? note('warn', h('p', {}, `${MONTHS[state.month - 1]} is a difficult month for the treks that fit. They are shown anyway, with the reason.`)) : null, h('div', { class: 'picks' }, ...shown.map((r) => pickCard(r))), moreBtn, moreBox, h('p', { class: 'plan-alt' }, h('a', { href: url('treks/') }, 'Or browse every trek'))],
-      back: () => go({ step: 'month' }),
+
+  // what changing one answer would take, as a button that makes the change
+  function fixFor(r) {
+    const b = r.broken[0];
+    const t = r.trek;
+    if (b.key === 'time') return state.stay ? { label: `Show it with ${state.stay + b.gap} days`, patch: { stay: state.stay + b.gap } } : { label: `Allow ${t.d} days`, patch: { days: '', stay: tripDays(t, state.month).tight } };
+    if (b.key === 'season') {
+      const m = [state.month - 1 || 12, (state.month % 12) + 1].find((x) => t.best.includes(x) || t.good.includes(x));
+      return m ? { label: `Try ${MONTHS[m - 1]} instead`, patch: { month: m } } : null;
+    }
+    if (b.key === 'alt') return { label: 'Allow a higher night', patch: { alt: state.alt === 'low' ? 'mid' : 'high' } };
+    if (b.key === 'level') return { label: 'I can walk "tough" days', patch: { level: 'tough' } };
+    if (b.key === 'fly') return { label: 'A mountain flight is fine', patch: { fly: '' } };
+    if (b.key === 'budget') return { label: state.budget === '1000' ? 'Allow up to USD 2,000' : 'Any budget', patch: { budget: state.budget === '1000' ? '2000' : '' } };
+    return null;
+  }
+
+  function compareTable(treks, slugs) {
+    const rows = slugs.map((s) => treks.find((x) => x.s === s)).filter(Boolean);
+    const results = rows.map((t) => check(t, state));
+    const line = (label, f) => h('tr', {}, h('th', { scope: 'row' }, label), ...results.map((r) => h('td', {}, f(r.trek, r))));
+    return h(
+      'div',
+      { class: 'table-wrap' },
+      h(
+        'table',
+        { class: 'compare-table' },
+        h('caption', { class: 'sr-only' }, 'The treks side by side'),
+        h('thead', {}, h('tr', {}, h('td', {}), ...rows.map((t) => h('th', { scope: 'col' }, h('a', { href: url(`treks/${t.s}/`) }, t.n), h('span', {}, t.rn))))),
+        h(
+          'tbody',
+          {},
+          line('Days on the trail', (t) => `${t.d} (${t.dr[0]} to ${t.dr[1]})`),
+          line('Days in Nepal', (t, r) => `about ${r.need.comfortable}, or ${r.need.tight} with no spare day`),
+          line('Highest night', (t) => `${num(t.hi)} m`),
+          line('Grade', (t) => t.g),
+          line('Walking a day', (t, r) => (r.stats.walkingDays ? hrs(r.stats.typical) : '–')),
+          line('Best months', (t) => t.best.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ')),
+          state.month ? line(MONTHS[state.month - 1], (t) => SEASON_WORD(t, state.month)[1]) : null,
+          line('Getting there', (t) => (t.fl ? (t.rd ? 'Mountain flight (or a longer way by road)' : 'Mountain flight') : 'By road')),
+          line('Guide and permits', (t) => (t.ra ? 'Restricted area: agency and guide' : t.gr === 'required' ? 'Licensed guide required' : 'Guide recommended')),
+          line('How busy', (t) => ({ busy: 'Busy in season', moderate: 'Some company', quiet: 'Quiet' })[t.cr] || '–'),
+          line('Sleeping', (t) => list(t.st)),
+          line('Guided trip, per person', (t) => (t.pk ? range(t.pk[0], t.pk[1]) : 'No published prices')),
+        ),
+      ),
+    );
+  }
+
+  function refinePanel(onchange) {
+    const field = (id, label, control, hint) => h('div', { class: 'field' }, h('label', { for: id }, label), control, hint ? h('span', { class: 'hint' }, hint) : null);
+    const select = (id, key, options, empty) => {
+      const el = h('select', { class: 'select', id }, h('option', { value: '' }, empty), ...options.map(([v, label]) => h('option', { value: String(v), selected: String(state[key]) === String(v) || null }, label)));
+      el.addEventListener('change', () => onchange({ [key]: key === 'month' ? Number(el.value) : el.value, ...(key === 'group' && el.value !== 'family' ? { kids: '' } : {}) }));
+      return el;
+    };
+    const stepper = dayStepper('rf-stay', state.stay, (v) => onchange({ stay: v, days: v ? '' : state.days }));
+    const kids = select('rf-kids', 'kids', KID_CHOICES.map((k) => [k.id, `Youngest ${k.label.toLowerCase()}`]), 'Age of the youngest?');
+    const kidsField = field('rf-kids', 'Children', kids);
+    kidsField.hidden = state.group !== 'family';
+    const likes = LIKE_CHOICES.map((c) => {
+      const box = h('input', { type: 'checkbox', value: c.id, checked: state.likes.includes(c.id) || null });
+      box.addEventListener('change', () => onchange({ likes: LIKE_CHOICES.map((x) => x.id).filter((id) => (id === c.id ? box.checked : state.likes.includes(id))) }));
+      return h('label', { class: 'chip' }, box, ic(c.icon, 18), c.label);
     });
+    const noFly = h('input', { type: 'checkbox', checked: state.fly === 'no' || null });
+    noFly.addEventListener('change', () => onchange({ fly: noFly.checked ? 'no' : '' }));
+    const group = select('rf-group', 'group', GROUP_CHOICES.map((g) => [g.id, g.label]), 'Not said');
+    group.addEventListener('change', () => (kidsField.hidden = group.value !== 'family'));
+    const panel = h(
+      'details',
+      { class: 'refine card', open: matchMedia('(min-width: 900px)').matches || null },
+      h('summary', {}, ic('sliders-horizontal', 20), h('span', {}, 'Change your answers'), h('span', { class: 'refine-said' }, saidLine(state).join(' · ') || 'Nothing chosen yet')),
+      h(
+        'div',
+        { class: 'refine-grid' },
+        h('div', { class: 'field' }, h('label', { for: 'rf-stay' }, 'Days in Nepal'), stepper.el),
+        field('rf-month', 'Month', select('rf-month', 'month', MONTHS.map((m, i) => [i + 1, m]), 'Any month')),
+        field('rf-group', 'Who is going', group),
+        kidsField,
+        field('rf-level', 'Walking', select('rf-level', 'level', LEVEL_CHOICES.map((c) => [c.id, c.label]), 'Not sure')),
+        field('rf-alt', 'Highest night', select('rf-alt', 'alt', ALT_CHOICES.map((c) => [c.id, c.label]), 'Not sure')),
+        field('rf-budget', 'Budget for a guided trip', select('rf-budget', 'budget', BUDGET_CHOICES.map((c) => [c.id, `${c.label} a person`]), 'Any budget')),
+        h('fieldset', { class: 'refine-likes' }, h('legend', {}, 'I would like'), h('div', { class: 'cluster' }, ...likes)),
+        h('label', { class: 'tick' }, noFly, h('span', {}, 'Avoid small mountain planes')),
+      ),
+    );
+    return panel;
+  }
+
+  function stepChoose(treks) {
+    const results = h('div', { class: 'finder-results' });
+    const status = h('p', { class: 'finder-status', role: 'status' });
+    const nudge = h(
+      'button',
+      {
+        type: 'button',
+        class: 'link-btn finder-nudge',
+        onclick: () => {
+          panel.open = true;
+          $('#rf-stay', panel)?.focus();
+        },
+      },
+      ic('plus', 18),
+      'Add how many days you have in Nepal',
+    );
+    const compareBar = h('div', { class: 'compare-bar', hidden: true });
+    const dialog = h('dialog', { class: 'compare-dialog', 'aria-labelledby': 'compare-h' });
+    let more = false;
+
+    const paintCompare = () => {
+      compareBar.hidden = compare.size < 2;
+      compareBar.replaceChildren(
+        h('span', {}, `${compare.size} treks chosen`),
+        h('button', { type: 'button', class: 'btn', onclick: openCompare }, ic('columns-3', 20), 'Compare them'),
+        h('button', { type: 'button', class: 'link-btn', onclick: () => { compare.clear(); paint(); } }, 'Clear'),
+      );
+    };
+    function openCompare() {
+      dialog.replaceChildren(
+        h('div', { class: 'compare-head' }, h('h2', { id: 'compare-h' }, 'Side by side'), h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close', onclick: () => dialog.close() }, ic('x', 22))),
+        compareTable(treks, [...compare]),
+        h('p', { class: 'small muted' }, 'Days in Nepal count the day you land, a day to rest and arrange things, travel to the trail and back, spare days and the day you leave.'),
+      );
+      dialog.showModal();
+    }
+
+    function whyNot(other) {
+      if (!other.length) return null;
+      const out = h('div', { class: 'why-not-out', 'aria-live': 'polite' });
+      const pick = h('select', { class: 'select', id: 'why-not' }, h('option', { value: '' }, 'Choose a trek…'), ...other.map((r) => h('option', { value: r.trek.s }, r.trek.n)));
+      pick.addEventListener('change', () => {
+        const r = other.find((x) => x.trek.s === pick.value);
+        out.replaceChildren(...(r ? [h('ul', { class: 'care' }, ...r.broken.map((b) => fact('info', b.text))), h('p', {}, h('a', { href: url(`treks/${r.trek.s}/`) }, `Read about ${r.trek.n} anyway`))] : []));
+      });
+      return h('div', { class: 'why-not' }, h('label', { for: 'why-not' }, 'Why is a trek not here?'), pick, out);
+    }
+
+    function paint() {
+      const res = match(treks, state);
+      const { fits, near, other } = res;
+      // a trek just brought in by a one-change button must be on screen, even if it ranks low
+      if (spotlight && fits.findIndex((r) => r.trek.s === spotlight) >= 8) more = true;
+      const best = fits.slice(0, 3);
+      const also = fits.slice(3, more ? fits.length : 8);
+      const hidden = fits.length - 3 - also.length;
+      const nearShown = near.slice(0, 3);
+      status.textContent = !res.answered ? `All ${treks.length} treks, the classics first.` : fits.length ? `${fits.length} of ${treks.length} treks fit everything you said.${near.length ? ` ${near.length} more need one change.` : ''}` : `No trek fits every answer. ${near.length ? `${near.length} need just one change.` : 'Try changing an answer.'}`;
+      // time is the answer that rules out most treks, so ask for it when it is missing
+      nudge.hidden = Boolean(state.stay || state.days);
+      const head = (title, text) => h('div', { class: 'finder-head' }, h('h2', {}, title), text ? h('p', {}, text) : null);
+      // replaceChildren would print a null as the word "null", so the empty sections are dropped
+      results.replaceChildren(
+        ...[
+        best.length ? h('section', { class: 'finder-group', 'aria-labelledby': 'fg-best' }, h('h2', { id: 'fg-best' }, res.answered ? 'The best fits' : 'Where most people start'), h('div', { class: 'picks' }, ...best.map((r) => pickCard(r, { onCompare: paintCompare })))) : null,
+        also.length
+          ? h(
+              'section',
+              { class: 'finder-group', 'aria-labelledby': 'fg-also' },
+              head(res.answered ? 'Also good' : 'More treks', res.answered ? 'They fit too, but less closely.' : ''),
+              h('div', { class: 'picks picks-grid' }, ...also.map((r) => pickCard(r, { size: 'small', onCompare: paintCompare }))),
+              hidden > 0 ? h('button', { type: 'button', class: 'btn btn-secondary btn-lg', onclick: () => { more = true; paint(); } }, `Show ${hidden} more ${hidden === 1 ? 'trek' : 'treks'} that fit`) : null,
+            )
+          : null,
+        nearShown.length
+          ? h(
+              'section',
+              { class: 'finder-group finder-near', 'aria-labelledby': 'fg-near' },
+              head(fits.length ? 'Almost: one change away' : 'These need one change', 'Each breaks just one of your answers. The button makes that one change.'),
+              h(
+                'div',
+                { class: 'picks picks-grid' },
+                ...nearShown.map((r) => {
+                  const card = pickCard(r, { size: 'small', onCompare: paintCompare });
+                  const fix = fixFor(r);
+                  if (fix) $('.pick-actions', card).prepend(h('button', { type: 'button', class: 'btn btn-gold', onclick: () => { spotlight = r.trek.s; update(fix.patch, true); } }, fix.label));
+                  return card;
+                }),
+              ),
+            )
+          : null,
+        !fits.length && !near.length ? note('plain', h('p', {}, h('strong', {}, 'Nothing fits all of that.'), ' Try more days, another month or a higher limit, or ', h('a', { href: url('treks/') }, 'browse every trek'), '.')) : null,
+        whyNot(other),
+        h(
+          'details',
+          { class: 'how-rank' },
+          h('summary', {}, 'How we choose and order these treks'),
+          h('p', {}, 'First we set aside any trek that breaks one of your answers: one that needs more days than you have once travel, a rest day and spare days are counted; a hard month for that trek; a grade or a height beyond what you chose; or one that is too high or too long for children. A trek that breaks just one answer by a little is shown under "Almost".'),
+          h('p', {}, 'The rest are ordered by how well they fit everything you said, with the time you have and the month counting most. Among treks that fit equally well, the well-trodden classics come first, and no more than two of the first three come from the same region. Questions you skip do not count against any trek, except that we lean a little towards gentler, lower routes when you have not said how hard or how high.'),
+          h('p', {}, 'TrekkSewa is not a trekking company and is not paid to place any trek higher. Spare days and grades are our judgement: check them with your guide or agency.'),
+        ),
+        ].filter(Boolean),
+      );
+      paintCompare();
+    }
+
+    function update(patch, announce = false) {
+      state = { ...state, ...patch };
+      history.replaceState(null, '', address(state));
+      remember();
+      more = false;
+      if (announce) {
+        // a fix button changed an answer: redraw the panel too, and say what happened
+        show(stepChoose(treks), false);
+        const card = spotlight && $(`.finder-results [data-trek="${CSS.escape(spotlight)}"]`, view);
+        spotlight = '';
+        const said = $('.finder-status', view)?.textContent || '';
+        if (card) {
+          card.classList.add('is-spotlit');
+          card.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          $('h2 a, h3 a', card)?.focus({ preventScroll: true });
+          live.textContent = `${$('h2, h3', card).textContent} now fits. ${said}`;
+        } else {
+          $('.finder-status', view)?.focus?.();
+          live.textContent = said;
+        }
+        return;
+      }
+      $('.refine-said', panel).textContent = saidLine(state).join(' · ') || 'Nothing chosen yet';
+      paint();
+    }
+    const panel = refinePanel((patch) => update(patch));
+    const el = shell('choose', {
+      wide: true,
+      title: 'Treks that fit your trip',
+      lead: saidLine(state).length ? 'Best first, with the reasons. Change any answer and the list re-orders itself.' : 'Tell us a little about your trip below, and the list re-orders itself.',
+      body: [panel, status, nudge, results, compareBar, dialog],
+      back: () => go({ step: 'likes' }),
+    });
+    status.tabIndex = -1;
+    paint();
+    return el;
   }
 
   // ------------------------------------------------------------------ dates and people
@@ -298,7 +647,7 @@ function init() {
         ),
         h('div', { class: 'plan-next' }, next),
       ],
-      back: () => (state.days || state.level ? go({ step: 'choose', trek: '' }) : history.length > 1 ? history.back() : (location.href = url('treks/'))),
+      back: () => (ANSWER_KEYS.some((k) => (Array.isArray(state[k]) ? state[k].length : state[k])) ? go({ step: 'choose', trek: '' }) : history.length > 1 ? history.back() : (location.href = url('treks/'))),
     });
     paint();
     return el;
@@ -703,8 +1052,10 @@ function init() {
     if (step === 'summary' && (!state.start || !state.help)) return go({ step: !state.start ? 'date' : 'help' }, { replace: true });
     if (step === 'summary' && helpOptions(t).find((o) => o.id === state.help)?.blocked) return go({ step: 'help', help: '' }, { replace: true });
 
-    if (step === 'level') return show(stepLevel(), announce);
     if (step === 'month') return show(stepMonth(), announce);
+    if (step === 'group') return show(stepGroup(), announce);
+    if (step === 'level') return show(stepLevel(), announce);
+    if (step === 'likes') return show(stepLikes(), announce);
     if (step === 'choose') return show(stepChoose(treks), announce);
     if (step === 'date') return show(stepDate(t), announce);
     if (step === 'help') return show(stepHelp(t, figures), announce);
@@ -720,7 +1071,7 @@ function init() {
       if (location.hash && !announce) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       return;
     }
-    show(stepDays(treks), announce);
+    show(stepStay(treks), announce);
   }
   render(false);
 }

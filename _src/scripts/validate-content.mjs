@@ -3,9 +3,10 @@
 // Usage: node scripts/validate-content.mjs [--only <substring>] [--quiet]
 // Exits 1 when there is at least one error. Warnings never fail the run.
 
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SLOTS, AD_THEMES } from '../lib/trailwalk.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'content');
 const args = process.argv.slice(2);
@@ -305,6 +306,78 @@ if (existsSync(photosFile)) {
   }
   for (const key of doc.home || []) if (!(doc.photos || {})[key]) err('photos.json', `home: no photo called "${key}"`);
   if (entries.length && !/^\d{4}-\d{2}-\d{2}$/.test(doc.checked || '')) err('photos.json', 'needs "checked": the day the licences were read, as YYYY-MM-DD');
+}
+
+// ---------- home-page video ----------
+// Like the photographs: the credit must be complete and every file must exist. The size limits
+// keep the page light on a phone connection (about 2 MB wide, about 1.2 MB upright).
+const videoFile = join(root, 'video.json');
+if (existsSync(videoFile)) {
+  const doc = readJson(videoFile) || {};
+  const mediaDir = join(root, '..', 'static', 'media');
+  const v = doc.hero;
+  const e = (m) => err('video.json', `hero: ${m}`);
+  if (v) {
+    for (const f of ['caption', 'title', 'author', 'source', 'licence', 'licenceUrl', 'changes']) if (!isStr(v[f])) e(`missing "${f}"`);
+    for (const f of ['licenceUrl', 'source']) if (isStr(v[f]) && !/^https:\/\//.test(v[f])) e(`"${f}" must be an https address`);
+    if (isStr(v.focus) && !/^\d{1,3}% \d{1,3}%$/.test(v.focus)) e(`"focus" should look like "50% 40%"`);
+    const LIMIT = { h264: 2_200_000, hevc: 2_200_000, poster: 250_000, posterSmall: 120_000 };
+    for (const shape of ['wide', 'tall']) {
+      const r = v[shape];
+      if (!r) { e(`missing "${shape}"`); continue; }
+      if (!isInt(r.width) || !isInt(r.height)) e(`${shape}: needs "width" and "height"`);
+      for (const f of ['poster', 'h264', 'hevc', 'posterSmall']) {
+        if (f === 'posterSmall' && !r[f]) continue;
+        if (!isStr(r[f])) { e(`${shape}: missing "${f}"`); continue; }
+        const path = join(mediaDir, r[f]);
+        if (!existsSync(path)) { e(`${shape}: static/media/${r[f]} does not exist`); continue; }
+        const size = statSync(path).size;
+        const cap = shape === 'tall' && f !== 'poster' ? LIMIT[f] * 0.6 : LIMIT[f];
+        if (size > cap) warn('video.json', `hero.${shape}.${f}: ${Math.round(size / 1000)} kB is heavy for a phone connection (aim under ${Math.round(cap / 1000)} kB)`);
+      }
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.checked || '')) err('video.json', 'needs "checked": the day the licence was read, as YYYY-MM-DD');
+  }
+}
+
+// ---------- how busy each trail is ----------
+const crowdsFile = join(root, 'crowds.json');
+if (existsSync(crowdsFile)) {
+  const doc = readJson(crowdsFile) || {};
+  const LEVELS = ['busy', 'moderate', 'quiet'];
+  for (const [slug, level] of Object.entries(doc.treks || {})) {
+    if (!trekSlugs.has(slug)) err('crowds.json', `"${slug}" is not a trek`);
+    if (!LEVELS.includes(level)) err('crowds.json', `${slug}: "${level}" should be one of ${LEVELS.join(', ')}`);
+  }
+  for (const slug of trekSlugs) if (!(slug in (doc.treks || {}))) warn('crowds.json', `${slug}: no estimate of how busy it is, so the finder cannot weigh "quiet trails" for it`);
+  if (!isStr(doc.note)) err('crowds.json', 'needs a "note" saying where the estimates come from');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.checked || '')) err('crowds.json', 'needs "checked" as YYYY-MM-DD');
+}
+
+// ---------- banners on the trail walk ----------
+// Every paid banner names its advertiser, links over https, and fits its banner. Dates are
+// inclusive; one that has ended still validates but should be taken out.
+const adsFile = join(root, 'ads.json');
+if (existsSync(adsFile)) {
+  const doc = readJson(adsFile) || {};
+  const ids = SLOTS.map((s) => s.id);
+  const DAY = /^\d{4}-\d{2}-\d{2}$/;
+  const today = new Date().toISOString().slice(0, 10);
+  if (!doc.slots || typeof doc.slots !== 'object') err('ads.json', 'needs "slots": one entry per banner place, null when it is for sale');
+  for (const [id, ad] of Object.entries(doc.slots || {})) {
+    const e = (m) => err('ads.json', `${id}: ${m}`);
+    if (!ids.includes(id)) e(`is not a banner place (places: ${ids.join(', ')})`);
+    if (ad === null) continue;
+    if (typeof ad !== 'object') { e('should be an ad or null'); continue; }
+    for (const f of ['advertiser', 'headline', 'cta', 'url']) if (!isStr(ad[f])) e(`missing "${f}"`);
+    if (isStr(ad.url) && !/^https:\/\//.test(ad.url)) e('"url" must be an https address');
+    if (ad.theme && !AD_THEMES.includes(ad.theme)) e(`"theme" should be one of ${AD_THEMES.join(', ')}`);
+    for (const [f, max] of [['headline', 40], ['text', 80], ['cta', 26]]) if (isStr(ad[f]) && ad[f].length > max) e(`"${f}" is ${ad[f].length} characters; ${max} at most fit the banner`);
+    for (const f of ['from', 'until']) if (ad[f] !== undefined && !(DAY.test(ad[f]) && !Number.isNaN(Date.parse(ad[f])))) e(`"${f}" should be a date as YYYY-MM-DD`);
+    if (DAY.test(ad.from || '') && DAY.test(ad.until || '') && ad.from > ad.until) e('"from" is after "until"');
+    if (DAY.test(ad.until || '') && ad.until < today) warn('ads.json', `${id}: the campaign ended on ${ad.until}; set the place back to null`);
+  }
+  for (const id of ids) if (!(id in (doc.slots || {}))) warn('ads.json', `${id}: not listed; add it as null so the place is easy to find`);
 }
 
 // ---------- report ----------

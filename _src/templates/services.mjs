@@ -545,7 +545,7 @@ ${head(ctx, {
     ${channel
       ? ''
       : html`<div data-preview-note>${note('warn', html`<p><strong>Preview.</strong> Online applications are not switched on yet. You can fill in the form to see how it works; your answers are kept on this device only and are not sent to TrekkSewa.</p>`)}</div>`}
-    <form class="partner-form card card-pad" data-partner-form novalidate>
+    <form class="partner-form card card-pad" id="apply" data-partner-form novalidate>
       <fieldset class="role-pick">
         <legend>${L('I am a…', 'म हुँ…')}</legend>
         <div class="role-grid">
@@ -622,7 +622,7 @@ ${head(ctx, {
       <fieldset class="role-fields" data-role="other">
         <h2>${L('What you do', 'तपाईंको काम')}</h2>
         <div class="form-grid">
-          ${select({ id: 'other_type', en: 'Type of service', ne: 'सेवाको प्रकार', options: ['Lodge or teahouse', 'Jeep or transport', 'Cook or kitchen crew', 'Mountaineering or climbing guide', 'Something else'], required: true })}
+          ${select({ id: 'other_type', en: 'Type of service', ne: 'सेवाको प्रकार', options: ['Lodge or teahouse', 'Jeep or transport', 'Cook or kitchen crew', 'Mountaineering or climbing guide', 'Advertising on TrekkSewa', 'Something else'], required: true })}
           ${field({ id: 'other_name', en: 'Business name (optional)', ne: 'व्यवसायको नाम', attrs: 'maxlength="160"' })}
         </div>
       </fieldset>
@@ -681,6 +681,17 @@ ${head(ctx, {
     <div class="card card-pad">
       <h2 class="mini-h">Your details</h2>
       <p class="small">Your phone number is shown on your profile only if you choose that. We do not sell or share applicant details.</p>
+    </div>
+    <div class="card card-pad" id="advertise">
+      <h2 class="mini-h">Advertise on the trail walk</h2>
+      <p class="small">The home page has a trail walk: visitors scroll, and a trekker walks from the road end to base camp. Five banners hang beside the trail: at the trailhead, on a forest signpost, under a suspension bridge, on a teahouse sign and on a prayer-flag line.</p>
+      <ul class="ticks small">
+        <li>Each banner is marked “Ad” and links to your website</li>
+        <li>It goes up and comes down on the dates agreed with you</li>
+        <li>Advertising never changes which treks we suggest to anyone</li>
+      </ul>
+      <p class="small">To ask about a banner, choose <strong>Something else</strong> in the form, then <strong>Advertising on TrekkSewa</strong>, and say which place you would like.</p>
+      <a class="link-arrow small" href="#apply">Go to the form${icon('arrow-up', { size: 16 })}</a>
     </div>
   </aside>
 </div>

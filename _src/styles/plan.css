@@ -1184,8 +1184,8 @@
   color: var(--ink-2);
 }
 .trip-ahead {
-  background: var(--teal-50);
-  color: var(--teal-800);
+  background: var(--pine-50);
+  color: var(--pine-800);
 }
 .trip-soon {
   background: var(--green-100);
@@ -1610,4 +1610,407 @@
   .scroll-hint {
     display: none;
   }
+}
+
+/* ---------- the trek finder: questions ---------- */
+.stay-stepper .stay-input {
+  width: 6.5rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-6);
+  font-weight: 600;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.stay-input::-webkit-inner-spin-button,
+.stay-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.stay-quick {
+  --gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+.stay-quick .chip {
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-1);
+  font-weight: 600;
+}
+.plan-next-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-start;
+}
+.plan-follow {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--r-3);
+  background: var(--accent-soft);
+}
+.plan-follow-title {
+  font-size: var(--fs-4);
+  margin: 0 0 0.25rem;
+}
+.plan-nav {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.plan-skip {
+  font-weight: 650;
+}
+.likes {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+.likes-chips {
+  --gap: 0.6rem;
+}
+.chip-lg {
+  position: relative;
+  min-height: 3.25rem;
+  padding-inline: 1.1rem;
+  font-size: var(--fs-2);
+  cursor: pointer;
+}
+
+/* ---------- the trek finder: results ---------- */
+.refine {
+  margin-bottom: 1rem;
+  padding: 0;
+  overflow: hidden;
+}
+.refine > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.refine > summary::-webkit-details-marker {
+  display: none;
+}
+.refine > summary .icon,
+.refine > summary svg {
+  color: var(--link);
+}
+.refine-said {
+  flex-basis: 100%;
+  font-weight: 500;
+  font-size: var(--fs-1);
+  color: var(--ink-3);
+}
+.refine[open] .refine-said {
+  display: none;
+}
+.refine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 1.25rem;
+  padding: 0.25rem 1.1rem 1.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.refine .stepper {
+  gap: 0.4rem;
+}
+.refine .stepper-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.refine .stay-input {
+  width: 4.5rem;
+  font-size: var(--fs-4);
+  min-height: 2.75rem;
+}
+.refine-likes {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.refine-likes legend {
+  margin-bottom: 0.4rem;
+  font-weight: 650;
+  font-size: 0.95rem;
+}
+.refine-likes .cluster {
+  --gap: 0.5rem;
+}
+.refine-likes .chip {
+  position: relative;
+  cursor: pointer;
+}
+.refine .tick {
+  grid-column: 1 / -1;
+}
+.finder-status {
+  margin: 0 0 1.5rem;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.finder-status:focus {
+  outline: none;
+}
+.finder-group {
+  margin-bottom: 2.5rem;
+}
+.finder-group > h2,
+.finder-head h2 {
+  font-size: var(--fs-5);
+  margin: 0 0 0.25rem;
+}
+.finder-group > h2 {
+  margin-bottom: 1rem;
+}
+.finder-head {
+  margin-bottom: 1rem;
+}
+.finder-head p {
+  margin: 0;
+  color: var(--ink-3);
+}
+.picks-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem;
+}
+.picks-grid > .btn {
+  justify-self: start;
+}
+.pick-small {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto 1fr;
+}
+.pick-small .pick-photo {
+  min-height: 0;
+  height: 10rem;
+}
+.pick-small .pick-body {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.15rem 1.15rem;
+}
+.pick-small h3 {
+  font-size: var(--fs-4);
+}
+.pick-small .facts {
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
+  padding: 0.7rem 0.85rem;
+  font-size: var(--fs-1);
+}
+.pick-small .pick-actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+.pick h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--fs-5);
+}
+.pick h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.pick h3 a:hover {
+  text-decoration: underline;
+}
+.pick-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.pick-top .pick-region {
+  margin: 0;
+}
+.fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-0);
+  font-weight: 700;
+}
+.fit-count {
+  font-weight: 500;
+}
+.fit-great {
+  background: var(--green-100);
+  color: var(--green-700);
+}
+.fit-good {
+  background: var(--pine-50);
+  color: var(--pine-800);
+}
+.fit-maybe {
+  background: var(--paper-3);
+  color: var(--ink-2);
+}
+.fit-near {
+  background: var(--amber-100);
+  color: var(--amber-700);
+}
+.season-best svg,
+.season-good svg {
+  color: var(--gold-600);
+}
+.season-hard {
+  color: var(--amber-700);
+}
+.near-why {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--r-2);
+  background: var(--amber-100);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--fs-1);
+}
+.near-why svg {
+  margin-top: 0.2em;
+  color: var(--amber-700);
+}
+.compare-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.compare-tick input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+.compare-bar {
+  position: sticky;
+  bottom: calc(var(--tabbar-h, 0px) + 0.75rem);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0;
+  padding: 0.6rem 0.75rem 0.6rem 1.1rem;
+  border-radius: var(--r-3);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-3);
+  font-weight: 650;
+}
+.compare-bar[hidden] {
+  display: none;
+}
+.compare-bar .link-btn {
+  color: inherit;
+}
+.compare-dialog {
+  width: min(64rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1rem 1.25rem 1.25rem;
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-3);
+  overflow: auto;
+}
+.compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.compare-head h2 {
+  margin: 0;
+  font-size: var(--fs-5);
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-1);
+}
+.compare-table th,
+.compare-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.compare-table thead th {
+  font-family: var(--font-display);
+  font-size: var(--fs-3);
+}
+.compare-table thead th span {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--fs-0);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.compare-table tbody th {
+  width: 11rem;
+  color: var(--ink-2);
+  font-weight: 650;
+}
+.why-not {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 34rem;
+  margin: 0 0 2rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-3);
+}
+.why-not label {
+  font-weight: 700;
+}
+.why-not-out .care {
+  margin: 0.5rem 0;
+}
+.how-rank {
+  max-width: 46rem;
+  margin-bottom: 1rem;
+  color: var(--ink-2);
+}
+.how-rank summary {
+  min-height: 2.75rem;
+  font-weight: 650;
+  color: var(--link);
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .pick-small .pick-actions .btn {
+    width: 100%;
+  }
+  .compare-table tbody th {
+    width: 7rem;
+  }
+}
+
+/* the trek a one-change button just brought in */
+.pick.is-spotlit {
+  outline: 3px solid var(--gold-300, #e9c46a);
+  outline-offset: 3px;
+  animation: spotlit 1.6s ease-out 1;
+}
+@keyframes spotlit {
+  from { box-shadow: 0 0 0 10px rgb(233 196 106 / 0.45); }
+  to { box-shadow: 0 0 0 0 rgb(233 196 106 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick.is-spotlit { animation: none; }
 }
