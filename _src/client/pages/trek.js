@@ -73,8 +73,15 @@ if (offlineBtn && 'serviceWorker' in navigator) {
 }
 
 // ---------- sticky sub-navigation ----------
+// Keeps the active tab recentred in its own horizontally-scrolling strip as the page is read.
+// That recentring must never touch the page's own (vertical) scroll: `a.scrollIntoView()` looks
+// for the nearest scrollable ancestor on each axis, and since nothing here scrolls vertically it
+// would pick the window itself — and calling it on a sticky, already-visible tab while a jump to
+// an anchor further down the page is still animating cancels that jump almost before it starts.
+// Scrolling the strip's own scrollLeft directly keeps this to the horizontal axis only.
 const tabs = $$('.subnav a');
-if (tabs.length && 'IntersectionObserver' in window) {
+const tabStrip = tabs[0]?.closest('.tabs');
+if (tabs.length && tabStrip && 'IntersectionObserver' in window) {
   const byId = new Map(tabs.map((a) => [a.getAttribute('href').slice(1), a]));
   const io = new IntersectionObserver(
     (entries) => {
@@ -82,10 +89,12 @@ if (tabs.length && 'IntersectionObserver' in window) {
         if (!e.isIntersecting) continue;
         tabs.forEach((a) => a.removeAttribute('aria-current'));
         const a = byId.get(e.target.id);
-        if (a) {
-          a.setAttribute('aria-current', 'true');
-          a.scrollIntoView({ block: 'nearest', inline: 'center' });
-        }
+        if (!a) continue;
+        a.setAttribute('aria-current', 'true');
+        const tab = a.getBoundingClientRect();
+        const strip = tabStrip.getBoundingClientRect();
+        if (tab.left >= strip.left && tab.right <= strip.right) continue;
+        tabStrip.scrollTo({ left: tabStrip.scrollLeft + (tab.left - strip.left) - (strip.width - tab.width) / 2, behavior: 'smooth' });
       }
     },
     { rootMargin: '-30% 0px -60% 0px' },

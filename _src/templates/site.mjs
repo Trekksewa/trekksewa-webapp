@@ -271,6 +271,10 @@ ${head(ctx, { crumbs: [[null, 'Data and credits']], title: 'Data and credits', l
     <li>Topographic map style © ${ext('https://opentopomap.org/', 'OpenTopoMap')} (CC-BY-SA), with elevation data from SRTM.</li>
     <li>Map display by ${ext('https://leafletjs.com/', 'Leaflet')} (BSD 2-Clause licence).</li>
   </ul>
+  ${content.basecampMap
+    ? html`<h2 id="explore">Everest Base Camp in 3D</h2>
+  <p>The glaciers, lakes, footpaths, lodges and high camps in the <a href="${ctx.u('explore/everest-base-camp/')}">3D view</a> come from OpenStreetMap, read from the Protomaps daily build of ${longDate(content.basecampMap.asOf)}. The shape of the ground comes from the open ${ext('https://registry.opendata.aws/terrain-tiles/', 'Terrain Tiles')} on AWS, made by Mapzen from several ${ext('https://github.com/tilezen/joerd/blob/master/docs/attribution.md', 'public height sources')}. The tents, people, animals and ice towers are our own drawing of a typical spring season. It is drawn with ${ext('https://threejs.org/', 'three.js')} (MIT licence).</p>`
+    : ''}
   <h2>Weather</h2>
   <p>Forecasts by ${ext('https://open-meteo.com/', 'Open-Meteo')}, licensed under CC BY 4.0, from national weather service models. Open-Meteo's free service is for non-commercial use.</p>
   ${photos.length

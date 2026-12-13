@@ -39,15 +39,16 @@
   position: absolute;
   inset: -4% -8%;
   width: 116%;
+  max-width: none; /* base.css caps every svg at 100%, which left a bare strip on the right */
   height: 112%;
 }
 .ft:hover .ft-bg .landscape,
 .ft:focus-visible .ft-bg .landscape {
-  transform: scale(1.045);
+  scale: 1.045; /* not transform: the drift animation below owns that */
 }
 @media (prefers-reduced-motion: no-preference) {
   .ft-bg .landscape {
-    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: scale 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
     animation: ft-pan 26s ease-in-out infinite;
   }
 }
@@ -109,9 +110,9 @@
   height: 100%;
   overflow: visible;
 }
+/* the fill under the line would end in a hard-edged box across the mountains */
 .ft-route .pf-mini-area {
-  fill: var(--gold-300);
-  opacity: 0.25;
+  display: none;
 }
 .ft-route .pf-mini-line {
   stroke: var(--gold-600);
@@ -137,9 +138,6 @@
     0 0 0 4px color-mix(in srgb, var(--gold-300) 55%, transparent),
     0 0 10px 2px var(--gold-500);
   opacity: 0;
-}
-.ft.is-live.is-seen .ft-walker {
-  animation: ft-walk 7s cubic-bezier(0.45, 0, 0.55, 1) 2s infinite;
 }
 
 .ft-scrim {
@@ -224,23 +222,6 @@
     transform: translateX(380%);
   }
 }
-@keyframes ft-walk {
-  0% {
-    left: 0%;
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  94% {
-    opacity: 1;
-  }
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
-}
-
 @media (max-width: 720px) {
   .ft-body {
     max-width: none;

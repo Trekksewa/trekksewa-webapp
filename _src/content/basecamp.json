@@ -1,0 +1,171 @@
+{
+  "trek": "everest-base-camp",
+  "groups": [
+    { "id": "camp", "name": "Base camp" },
+    { "id": "climb", "name": "The climbers' way up" },
+    { "id": "trail", "name": "On your trek" },
+    { "id": "peaks", "name": "The mountains" }
+  ],
+  "places": [
+    {
+      "id": "base-camp", "group": "camp", "name": "Everest Base Camp", "icon": "tent", "alt": 5364, "lat": 27.9992, "lon": 86.8500, "rank": 1,
+      "view": { "look": 62, "up": 20, "dist": 620 },
+      "day": "In April and May this is a town of tents, strung out along the Khumbu Glacier for about a kilometre. The ground is loose rock lying on moving ice, so every team levels its own platforms, every year.",
+      "night": "Tents glow yellow and orange, and the ice creaks and cracks under you. Trekkers rarely see this: nearly everyone walks back to a lodge in Gorak Shep before dark.",
+      "tip": "The rest of the year it is bare moraine with a marker rock and prayer flags."
+    },
+    {
+      "id": "marker-rock", "group": "camp", "name": "The marker rock", "icon": "flag", "lat": 27.99738, "lon": 86.84725, "rank": 3,
+      "view": { "look": 40, "up": 14, "dist": 78 },
+      "day": "This is where a trek to base camp ends and the photographs are taken. The painted rock is hung with prayer flags, and in season there is often a short queue.",
+      "night": "Empty. The flags keep moving in the wind, and the Milky Way is easy to see when there is no moon."
+    },
+    {
+      "id": "puja-altar", "group": "camp", "name": "The puja altar", "icon": "flame", "lat": 27.99965, "lon": 86.85002, "rank": 3,
+      "view": { "look": 20, "up": 16, "dist": 105 },
+      "day": "Before anyone climbs, a lama leads a puja here to ask the mountain for safe passage. Juniper is burned, rice is thrown, and long strings of prayer flags are raised from the stone altar.",
+      "night": "Many teams keep the altar as the quiet centre of camp, and climbers pass it on their way out to the icefall."
+    },
+    {
+      "id": "sleeping-tents", "group": "camp", "name": "Sleeping tents", "icon": "tent-tree", "lat": 27.99837, "lon": 86.84888, "rank": 3,
+      "view": { "look": 75, "up": 18, "dist": 105 },
+      "day": "One small dome for each climber. In full sun a tent can be hot enough for a T-shirt, even with ice all around it.",
+      "night": "As soon as the sun goes, the cold comes down. Water bottles go inside the sleeping bag so they are not solid by morning."
+    },
+    {
+      "id": "mess-tent", "group": "camp", "name": "Kitchen and dining tents", "icon": "cooking-pot", "lat": 27.99895, "lon": 86.84965, "rank": 4,
+      "view": { "look": 330, "up": 18, "dist": 95 },
+      "day": "Each team has a cook tent and a long dining tent with tables and chairs. Water is melted from glacier ice, and everything else was carried up by yak, porter or helicopter.",
+      "night": "The warmest place in camp. People stay here over tea until they are ready to run for their sleeping bags."
+    },
+    {
+      "id": "everest-er", "group": "camp", "name": "Everest ER clinic", "icon": "stethoscope", "lat": 28.00015, "lon": 86.85045, "rank": 3,
+      "view": { "look": 300, "up": 18, "dist": 80 },
+      "day": "A tent clinic run by the Himalayan Rescue Association in the spring climbing season since 2003. The doctors treat climbers, Sherpas, porters and trekkers.",
+      "night": "Altitude sickness often feels worse at night. A bad headache, confusion or breathlessness at rest is a reason to wake someone and go down, not to wait for morning.",
+      "link": ["safety/altitude-check/", "Check altitude symptoms"]
+    },
+    {
+      "id": "radio-tent", "group": "camp", "name": "Radio tent and solar panels", "icon": "radio-tower", "lat": 28.00062, "lon": 86.85165, "rank": 4,
+      "view": { "look": 350, "up": 18, "dist": 85 },
+      "day": "Solar panels charge the radios, phones and lamps. From here the team follows the weather and talks to its climbers higher up.",
+      "night": "On a summit night somebody sits by this radio until the last climber is back in camp."
+    },
+    {
+      "id": "helipad", "group": "camp", "name": "Helipad", "icon": "plane", "lat": 27.9970, "lon": 86.8484, "rank": 4,
+      "view": { "look": 20, "up": 18, "dist": 115 },
+      "day": "A flat circle of stones. Helicopters come mostly in the morning, before cloud and wind build up, to bring supplies and take out people who are ill.",
+      "night": "Nothing flies after dark. Anyone who falls ill in the evening has to be cared for, or helped down on foot, until first light.",
+      "link": ["safety/emergency/", "How rescue works"]
+    },
+    {
+      "id": "khumbu-icefall", "group": "climb", "name": "Khumbu Icefall", "icon": "triangle-alert", "lat": 28.0022, "lon": 86.8640, "rank": 1,
+      "view": { "look": 100, "up": 22, "dist": 950 },
+      "day": "Here the glacier drops over a cliff and breaks into towers of ice as big as houses. It moves by about a metre a day, so a team of Sherpas, the Icefall Doctors, keeps resetting the ladders and ropes.",
+      "night": "Climbers cross in the dark, when the cold holds the ice together. From camp you see their headlamps as a thin line of lights going up.",
+      "tip": "Trekkers stop at base camp. You need a climbing permit to go into the icefall."
+    },
+    {
+      "id": "camp-1", "group": "climb", "name": "Camp 1", "icon": "tent", "alt": 6060, "lat": 27.98642, "lon": 86.87652, "rank": 4,
+      "view": { "look": 95, "up": 24, "dist": 420 },
+      "day": "The first camp above the icefall, on a flat white field cut by deep cracks. With sun on snow from every side it can feel very hot.",
+      "night": "Silent apart from avalanches coming off Nuptse and the west shoulder of Everest."
+    },
+    {
+      "id": "camp-2", "group": "climb", "name": "Camp 2", "icon": "tent", "alt": 6400, "lat": 27.98156, "lon": 86.89914, "rank": 3,
+      "view": { "look": 100, "up": 22, "dist": 520 },
+      "day": "The advanced base camp, in the valley called the Western Cwm. Teams put up kitchen tents here too and rest before the steep part.",
+      "night": "Climbers listen to the wind across the summit ridge above them to judge whether tomorrow is possible."
+    },
+    {
+      "id": "camp-3", "group": "climb", "name": "Camp 3", "icon": "tent", "alt": 7100, "lat": 27.96889, "lon": 86.91781, "rank": 4,
+      "view": { "look": 120, "up": 20, "dist": 520 },
+      "day": "Small ledges cut into the Lhotse Face, a wall of hard blue ice. Climbers stay clipped to the rope even to step outside the tent.",
+      "night": "Many people start to sleep with bottled oxygen here."
+    },
+    {
+      "id": "south-col", "group": "climb", "name": "Camp 4, South Col", "icon": "tent", "alt": 7920, "lat": 27.97337, "lon": 86.93025, "rank": 3,
+      "view": { "look": 20, "up": 20, "dist": 620 },
+      "day": "A bare, windy saddle between Everest and Lhotse, and the last camp. Above here the air holds only about a third of the oxygen there is at sea level.",
+      "night": "Summit teams leave in the late evening and climb through the night, to reach the top in the morning and be down before the afternoon wind."
+    },
+    {
+      "id": "gorak-shep", "group": "trail", "name": "Gorak Shep", "icon": "bed-double", "lat": 27.98068, "lon": 86.82893, "rank": 1, "place": "gorak-shep",
+      "view": { "look": 25, "up": 20, "dist": 330 },
+      "day": "The last lodges on the trek, beside a flat bed of sand that was once a lake. You sleep here, not at base camp. From here base camp is two to three hours' walk up the side of the glacier.",
+      "night": "The dining rooms are lit and the stove is on, but bedrooms are not heated. In spring and autumn it falls to around minus 15 °C outside."
+    },
+    {
+      "id": "kala-patthar", "group": "trail", "name": "Kala Patthar", "icon": "binoculars", "lat": 27.9958, "lon": 86.82844, "rank": 1, "place": "kala-patthar",
+      "view": { "look": 98, "up": 9, "dist": 190 },
+      "day": "The best view of Everest on the whole trek. You cannot see the summit from base camp, so most people walk up here as well.",
+      "night": "People set out from Gorak Shep by headlamp, well before dawn, to be at the top when the sky turns light. It is the coldest walk of the trek."
+    },
+    {
+      "id": "glacier", "group": "trail", "name": "Khumbu Glacier", "icon": "snowflake", "lat": 27.9885, "lon": 86.8440, "rank": 3,
+      "view": { "look": 45, "up": 24, "dist": 1100 },
+      "day": "It looks like a field of rubble, but there is ice underneath, with blue-green ponds and white pinnacles showing through.",
+      "night": "Stones rattle down as the ice shifts. Stay on the marked path along the side and do not cut across in the dark."
+    },
+    {
+      "id": "yak-train", "group": "trail", "name": "Yaks and porters", "icon": "package", "lat": 27.99033, "lon": 86.84152, "rank": 4,
+      "view": { "look": 40, "up": 20, "dist": 130 },
+      "day": "Yaks carry the tents, gas and food to base camp. When they come, step to the uphill side of the path and let them pass.",
+      "night": "The animals rest at Gorak Shep or lower down. You hear their bells."
+    },
+    {
+      "id": "pyramid-lab", "group": "trail", "name": "The Pyramid laboratory", "icon": "flask-conical", "alt": 5050, "lat": 27.95798, "lon": 86.81317, "rank": 4,
+      "view": { "look": 320, "up": 20, "dist": 130 },
+      "day": "A glass pyramid in a side valley near Lobuche, where Italian and Nepali scientists have studied the air, the ice and high-altitude health since 1990.",
+      "night": "One of the darkest skies you will ever stand under."
+    },
+    {
+      "id": "lobuche", "group": "trail", "name": "Lobuche", "icon": "bed-double", "lat": 27.94809, "lon": 86.8101, "rank": 2, "place": "lobuche",
+      "view": { "look": 25, "up": 22, "dist": 330 },
+      "day": "A row of lodges beside the glacier, and the night before Gorak Shep on most itineraries.",
+      "night": "Nuptse holds the last light long after the valley has gone dark. Sleep is often poor at this height, and that is normal."
+    },
+    {
+      "id": "memorials", "group": "trail", "name": "Climbers' memorials", "icon": "landmark", "lat": 27.93111, "lon": 86.80461, "rank": 3,
+      "view": { "look": 20, "up": 20, "dist": 190 },
+      "day": "Stone cairns and prayer flags on the pass above Thukla, for Sherpas and climbers who died on these mountains. Most people stop here for a while.",
+      "night": "Only wind and flags. Groups reach this pass around midday and are in Lobuche by evening."
+    },
+    {
+      "id": "everest", "group": "peaks", "name": "Mount Everest", "icon": "mountain-snow", "alt": 8849, "lat": 27.98806, "lon": 86.92521, "rank": 1,
+      "view": { "look": 78, "up": 8, "dist": 5200 },
+      "day": "Sagarmatha in Nepali, Chomolungma in Sherpa and Tibetan. The white plume from the top is snow blown off by winds that can pass 160 km/h.",
+      "night": "At sunset this is the last summit to lose the light, and it turns gold, then pink, while everything below is already blue."
+    },
+    {
+      "id": "lhotse", "group": "peaks", "name": "Lhotse", "icon": "mountain-snow", "alt": 8516, "lat": 27.96199, "lon": 86.93251, "rank": 2,
+      "view": { "look": 105, "up": 10, "dist": 4800 },
+      "day": "The fourth highest mountain in the world, joined to Everest by the South Col.",
+      "night": "Under a full moon the Lhotse Face shines bright enough to see from the Western Cwm below."
+    },
+    {
+      "id": "nuptse", "group": "peaks", "name": "Nuptse", "icon": "mountain-snow", "alt": 7861, "lat": 27.96737, "lon": 86.88696, "rank": 2,
+      "view": { "look": 95, "up": 10, "dist": 4600 },
+      "day": "The huge wall that fills the view from Gorak Shep. It looks higher than Everest because it stands so much closer.",
+      "night": "The sunset on Nuptse is the one most trekkers remember, because you can watch it from the lodge door."
+    },
+    {
+      "id": "pumori", "group": "peaks", "name": "Pumori", "icon": "mountain-snow", "alt": 7161, "lat": 28.01585, "lon": 86.82735, "rank": 2,
+      "view": { "look": 350, "up": 10, "dist": 4200 },
+      "day": "The pyramid of snow behind Kala Patthar. George Mallory gave it its name, which means unmarried daughter in Sherpa.",
+      "night": "Its east side catches the very first light, while base camp waits hours longer for the sun."
+    },
+    {
+      "id": "changtse", "group": "peaks", "name": "Changtse", "icon": "mountain-snow", "alt": 7543, "lat": 28.02433, "lon": 86.91519, "rank": 3,
+      "view": { "look": 70, "up": 14, "dist": 5000 },
+      "day": "The north peak, across the border in Tibet. From the Nepal side you only see its top, over the Lho La pass.",
+      "night": "Its far side looks down on the other Everest base camp, in China."
+    },
+    {
+      "id": "khumbutse", "group": "peaks", "name": "Khumbutse", "icon": "mountain", "alt": 6636, "lat": 28.0219, "lon": 86.87219, "rank": 3,
+      "view": { "look": 35, "up": 14, "dist": 3600 },
+      "day": "The first mountain west of Everest. Base camp sits almost at its feet.",
+      "night": "Rock and ice fall from these slopes at any hour, which is why tents are kept well out on the glacier."
+    }
+  ]
+}

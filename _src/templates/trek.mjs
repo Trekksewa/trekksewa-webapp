@@ -5,6 +5,7 @@ import { ridgeStrip } from '../lib/landscape.mjs';
 import { DIFFICULTY, STYLE_LABEL, MONTHS, metres, feet, km, hours, daysRange, signed, num, monthRanges } from '../lib/format.mjs';
 import { RULES } from '../lib/altitude.mjs';
 import { walkStats, helpOptions } from '../lib/plan.mjs';
+import { exploreFor } from './exploretrek.mjs';
 import { trekCard, hueClass, grade, monthStrip, monthKey, note, permitCard, regionTag, channelOf, noticesBlock, noticesFor } from './partials.mjs';
 
 const MODE_ICON = { flight: 'plane', bus: 'bus', jeep: 'car', drive: 'car', walk: 'footprints' };
@@ -24,6 +25,7 @@ export function trekPage(ctx, t) {
   const { u, config, content } = ctx;
   const r = t.regionObj;
   const a = t.analysis;
+  const explore = exploreFor(content, t.slug); // the 3D view, where this trek has one
   const [x0, x1] = t.xDomain;
   const span = x1 - x0;
   const step = span <= 13 ? 1 : span <= 26 ? 2 : 5;
@@ -156,6 +158,7 @@ export function trekPage(ctx, t) {
       <p class="lead">${t.summary}</p>
       <div class="cluster trek-actions no-print">
         <a class="btn btn-lg" href="${u(`plan/?trek=${t.slug}`)}">${icon('calendar-check', { size: 20 })}Plan this trek</a>
+        ${explore ? html`<a class="btn btn-lg btn-gold" href="${u(explore)}">${icon('rotate-3d', { size: 20 })}Explore in 3D</a>` : ''}
         <a class="btn btn-secondary" href="#itinerary">${icon('list', { size: 18 })}Day by day</a>
         <button type="button" class="btn btn-secondary" data-save="${t.slug}" aria-pressed="false">${icon('bookmark', { size: 18 })}<span data-save-label>Save</span></button>
         <button type="button" class="btn btn-secondary" data-share data-share-title="${t.name} trek · ${config.name}" data-share-text="${t.tagline}">${icon('share-2', { size: 18 })}Share</button>
@@ -274,6 +277,7 @@ export function trekPage(ctx, t) {
 
       <section id="map" class="trek-section">
         <h2>Route map</h2>
+        ${explore ? html`<p class="no-print"><a class="btn btn-gold" href="${u(explore)}">${icon('rotate-3d', { size: 18 })}Explore Everest Base Camp in 3D</a> <span class="small muted">See the tents, the icefall and the summits, by day and by night.</span></p>` : ''}
         <div class="map" data-map>
           <div class="map-placeholder">
             ${icon('map', { size: 30 })}

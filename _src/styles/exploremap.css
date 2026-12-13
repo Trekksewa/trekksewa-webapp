@@ -1,0 +1,586 @@
+/* "Explore in 3D" (explore/everest-base-camp/). Loaded only there. The controls sit on top of a
+   picture that can be bright snow or a night sky, so they carry their own dark glass instead of
+   following the site's light and dark themes. */
+
+.bx {
+  --glass: rgb(12 24 34 / 0.8);
+  --glass-2: rgb(255 255 255 / 0.12);
+  --edge: rgb(255 255 255 / 0.2);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: calc(100svh - var(--header-h) - var(--tabbar-h, 0px));
+  min-height: 30rem;
+  background: linear-gradient(#2c67a8, #bcd6ea 62%, #dfe8ee);
+  color: #fff;
+  scroll-margin-top: var(--header-h);
+}
+.bx:fullscreen {
+  height: 100%;
+}
+.bx [hidden] {
+  display: none !important;
+}
+.bx button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.bx :focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+}
+.bx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.bx-canvas:active {
+  cursor: grabbing;
+}
+.bx-canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- labels on the landscape ---------- */
+.bx-pins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bx-pin {
+  --dot: #ffd166;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: var(--glass);
+  font-size: 0.8125rem !important;
+  font-weight: 650 !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.bx-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 0.55rem;
+  background: rgb(255 255 255 / 0.75);
+}
+.bx-pin.is-on {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.bx-pin:hover,
+.bx-pin.is-chosen {
+  background: #fff;
+  color: #10222e;
+  z-index: 2;
+}
+.bx-pin .icon {
+  color: var(--dot);
+  flex: none;
+}
+.bx-pin:hover .icon,
+.bx-pin.is-chosen .icon {
+  color: inherit;
+}
+.bx-pin-climb {
+  --dot: #ff9b85;
+}
+.bx-pin-trail {
+  --dot: #8fe0ae;
+}
+.bx-pin-peaks {
+  --dot: #a9dcff;
+}
+
+/* ---------- top: where you are, and the time of day ---------- */
+.bx-head {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+.bx-head h1 {
+  margin: 0;
+  font-size: clamp(1.15rem, 0.9rem + 1vw, 1.7rem);
+  line-height: 1.15;
+  color: #fff;
+  text-shadow: 0 1px 10px rgb(0 20 40 / 0.75), 0 0 2px rgb(0 20 40 / 0.6);
+}
+.bx-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0 0.95rem 0 0.7rem;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: var(--glass);
+  color: #fff;
+  font-weight: 650;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.bx-back:hover {
+  background: #fff;
+  color: #10222e;
+}
+.bx-time {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  padding: 0.2rem;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: var(--glass);
+}
+.bx-time button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  min-width: 2.75rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  font-weight: 650;
+  font-size: 0.9375rem;
+}
+.bx-time button:hover {
+  background: var(--glass-2);
+}
+.bx-time button[aria-pressed='true'] {
+  background: #ffd166;
+  color: #2a1d00;
+}
+
+/* ---------- right: moving the view ---------- */
+.bx-tools {
+  position: absolute;
+  right: 0.75rem;
+  top: 4.5rem;
+  display: grid;
+  border: 1px solid var(--edge);
+  border-radius: 1.4rem;
+  background: var(--glass);
+  overflow: hidden;
+}
+.bx-tools button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.6rem;
+  border: 0;
+  background: none;
+}
+.bx-tools button:hover {
+  background: var(--glass-2);
+}
+.bx-tools button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 1rem;
+}
+
+/* ---------- bottom: what to do ---------- */
+.bx-bar {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: calc(100% - 1.5rem);
+}
+.bx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 99px;
+  background: var(--glass);
+  font-weight: 650 !important;
+  font-size: 0.9375rem !important;
+}
+.bx-chip:hover {
+  background: rgb(38 58 74 / 0.95);
+}
+.bx-chip-main,
+.bx-chip[aria-pressed='true'] {
+  background: #ffd166;
+  border-color: #ffd166;
+  color: #2a1d00 !important;
+}
+.bx-chip-main:hover,
+.bx-chip[aria-pressed='true']:hover {
+  background: #ffe09a;
+}
+.bx-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  border-top-left-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.82);
+  color: #22323c;
+  font-size: 0.6875rem;
+}
+.bx-credit a {
+  color: inherit;
+}
+.bx-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 4.75rem;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border-radius: 1rem;
+  background: var(--glass);
+  font-size: 0.9375rem;
+  text-align: center;
+  pointer-events: none;
+}
+.bx-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .bx-touch {
+    display: inline;
+  }
+  .bx-mouse {
+    display: none;
+  }
+}
+
+/* ---------- the list of places, and the card for one place ---------- */
+.bx-list,
+.bx-card {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 4.25rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: min(23.5rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 11rem);
+  border: 1px solid var(--edge);
+  border-radius: 1.1rem;
+  background: rgb(12 24 34 / 0.93);
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgb(0 10 25 / 0.45);
+}
+.bx .icon-btn {
+  color: #fff;
+  flex: none;
+}
+.bx .icon-btn:hover {
+  background: var(--glass-2);
+}
+.bx-list {
+  z-index: 4;
+  padding: 0 0.6rem 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.bx-list-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -0.6rem;
+  padding: 0.35rem 0.4rem 0.35rem 1.1rem;
+  background: rgb(12 24 34);
+  font-size: 1.0625rem;
+}
+.bx-list h2 {
+  margin: 0.8rem 0.5rem 0.25rem;
+  font: 700 0.875rem/1.3 var(--font-body);
+  color: #b9cbd8;
+}
+.bx-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bx-list li button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+}
+.bx-list li button:hover {
+  background: var(--glass-2);
+}
+.bx-list li small {
+  margin-left: auto;
+  color: #b9cbd8;
+  font-weight: 500;
+}
+
+.bx-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.5rem 0.2rem 1rem;
+}
+.bx-card-head > div {
+  flex: 1;
+}
+.bx-card-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: #fff;
+}
+.bx-alt {
+  margin: 0.1rem 0 0;
+  color: #b9cbd8;
+  font-size: 0.875rem;
+}
+.bx-badge {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--glass-2);
+  color: #ffd166;
+}
+.bx-badge.bx-pin-climb {
+  color: #ff9b85;
+}
+.bx-badge.bx-pin-trail {
+  color: #8fe0ae;
+}
+.bx-badge.bx-pin-peaks {
+  color: #a9dcff;
+}
+.bx-badge .icon {
+  width: 20px;
+  height: 20px;
+}
+.bx-card-body {
+  padding: 0.3rem 1rem 0.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.bx-card-body p {
+  margin: 0.45rem 0;
+}
+.bx-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+}
+.bx-links a,
+.bx-links button {
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffd166 !important;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.bx-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.5rem;
+  border-top: 1px solid var(--edge);
+  font-size: 0.9375rem;
+}
+.bx-card-foot button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  font-weight: 700;
+}
+.bx-card-foot button:hover {
+  background: var(--glass-2);
+}
+
+/* ---------- before it is ready, or when it cannot run ---------- */
+.bx-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 6rem 1.5rem 2rem;
+  text-align: center;
+  background: linear-gradient(#24588f, #7fa9cc);
+}
+.bx-wait p {
+  max-width: 26rem;
+  margin: 0.6rem auto 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.bx-head {
+  z-index: 2;
+}
+
+@media (max-width: 760px) {
+  .bx {
+    min-height: 26rem;
+  }
+  .bx-time {
+    top: 3.9rem;
+    left: 0.75rem;
+    right: auto;
+  }
+  .bx-time button {
+    padding: 0;
+  }
+  .bx-time span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bx-back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bx-back {
+    width: 2.75rem;
+    justify-content: center;
+    padding: 0;
+  }
+  .bx-head {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .bx-tools {
+    top: 0.75rem;
+  }
+  .bx-bar {
+    flex-wrap: nowrap;
+    right: 0;
+    max-width: none;
+    padding-right: 0.75rem;
+    bottom: 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .bx-chip {
+    flex: none;
+  }
+  .bx-hint {
+    bottom: 5rem;
+  }
+  .bx-list,
+  .bx-card {
+    bottom: 5rem;
+  }
+  .bx-card {
+    max-height: 45%;
+  }
+  .has-card .bx-tools button:nth-child(n + 5) {
+    display: none;
+  }
+  .bx-list {
+    max-height: calc(100% - 12.5rem);
+  }
+}
+/* a phone on its side */
+@media (max-height: 460px) {
+  .bx {
+    min-height: 19rem;
+  }
+  .bx-tools [data-view='lower'],
+  .bx-tools [data-view='higher'],
+  .bx-tools [data-view='home'] {
+    display: none;
+  }
+  .bx-card,
+  .bx-list {
+    max-height: calc(100% - 5rem);
+  }
+}
+
+/* ---------- everything in words ---------- */
+.bx-group {
+  margin-top: 2.5rem;
+}
+.bx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.bx-item {
+  padding: 1.1rem 1.25rem;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+.bx-item h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.2rem;
+}
+.bx-item h3 .icon {
+  color: var(--accent);
+}
+.bx-item p {
+  margin: 0.5rem 0 0;
+}
+.bx-item-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}

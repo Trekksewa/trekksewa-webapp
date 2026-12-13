@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContent } from './lib/content.mjs';
 import { layout, makeCtx } from './templates/layout.mjs';
 import { allPages } from './templates/pages.mjs';
+import { exploreData } from './templates/exploretrek.mjs';
 import { buildData } from './lib/data.mjs';
 import { routeGpx } from './lib/gpx.mjs';
 import { spriteSvg, SPRITE_TOKEN } from './lib/icons.mjs';
@@ -87,7 +88,7 @@ if (existsSync(articlesDir)) {
 const common = { absWorkingDir: SRC, bundle: true, minify: true, metafile: true, write: false, logLevel: 'warning', legalComments: 'none' };
 const cssResult = await esbuild({
   ...common,
-  entryPoints: { app: 'styles/app.css', map: 'styles/map.css' },
+  entryPoints: { app: 'styles/app.css', map: 'styles/map.css', exploremap: 'styles/exploremap.css' },
   outdir: join(OUT, 'assets'),
   entryNames: '[name]-[hash]',
   assetNames: 'media/[name]-[hash]',
@@ -175,6 +176,8 @@ for (const r of rendered) emit(r.file, r.html.replaceAll(SPRITE_TOKEN, r.root + 
 
 // ---------------------------------------------------------------- data, sitemap, manifest
 for (const [file, data] of Object.entries(buildData(shared, pages))) emit(file, JSON.stringify(data));
+const explore = exploreData(content);
+if (explore) emit('data/basecamp.json', JSON.stringify(explore));
 
 // A route file for each trek whose path is mapped: stops as waypoints, the footpath as a track.
 for (const t of content.treks) {
@@ -236,7 +239,7 @@ const precachePages = ['', 'offline/', 'plan/', 'safety/', 'safety/emergency/', 
 const pageScripts = new Set(['main', 'home', 'plan', 'safety', 'emergency', 'ams', 'acclimatization', 'insurance', 'saved']);
 const precacheAssets = assets.all.filter((f) => {
   if (f === assets.css || f === assets.icons || f.endsWith('.woff2')) return true;
-  if (f.includes('/chunks/')) return !/leaflet|map/.test(f);
+  if (f.includes('/chunks/')) return !/leaflet|map|scene/.test(f);
   const name = Object.entries(assets.js).find(([, v]) => v === f)?.[0];
   return name ? pageScripts.has(name) : false;
 });
