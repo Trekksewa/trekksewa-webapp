@@ -5,6 +5,7 @@ import { numberWord, MONTHS } from '../lib/format.mjs';
 import { GROUP_CHOICES, STAY_DEFAULT } from '../lib/match.mjs';
 import { trekCard, sectionHead, arrowLink, hueClass, photoFigure } from './partials.mjs';
 import { trailWalk } from './trailwalk.mjs';
+import { kitMarket } from './kitmarket.mjs';
 
 /**
  * The film behind the hero. The poster is an ordinary picture, so it is what loads first and
@@ -94,6 +95,7 @@ export function homePage(ctx) {
   ${film ? html`<div class="hero-ridge">${raw(ridgeStrip({ seed: 23, height: 120 }))}</div>` : html`<div class="hero-art">${raw(heroLandscape({ seed: 11 }))}</div>`}
 </section>
 ${trailWalk(ctx)}
+${kitMarket(ctx)}
 <section class="section how" id="after-trail" aria-labelledby="how-title">
   <div class="wrap">
     ${sectionHead({ eyebrow: 'How it works', title: html`<span id="how-title">Three steps from "I would like to" to "I am going"</span>` })}

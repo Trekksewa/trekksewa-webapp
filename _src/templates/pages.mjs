@@ -8,6 +8,7 @@ import { toolsHubPage, gpxPage, packingPage, budgetPage, comparePage } from './t
 import { planPage, plannerRedirectPage } from './plan.mjs';
 import { aboutPage, supportPage, privacyPage, termsPage, creditsPage, savedPage, offlinePage, notFoundPage, journalIndexPage, articlePage } from './site.mjs';
 import { servicesHubPage, guidesPage, portersPage, agenciesPage, gearPage, partnersPage } from './services.mjs';
+import { shopPage } from './shop.mjs';
 import { regionsIndexPage, regionPage, placesIndexPage, placePage, permitsPage } from './explore.mjs';
 
 export function allPages(shared) {
@@ -29,6 +30,7 @@ export function allPages(shared) {
   add('services/porters/', portersPage);
   add('services/agencies/', agenciesPage);
   add('gear/', gearPage);
+  add('shop/', shopPage);
   add('partners/', partnersPage);
   add('safety/', safetyHubPage);
   add('safety/altitude-check/', amsPage);

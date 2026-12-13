@@ -20,6 +20,7 @@ export const MORE = [
   { href: 'permits/', label: 'Permits and fees', desc: 'What you need and what it costs', icon: 'ticket' },
   { href: 'tools/', label: 'Planning tools', desc: 'Packing list, budget, compare', icon: 'compass' },
   { href: 'gear/', label: 'Gear', desc: 'What to rent or buy in Nepal', icon: 'store' },
+  { href: 'shop/', label: 'Gear shop', desc: 'Every piece of kit, priced, with a kit list', icon: 'shopping-bag' },
   { href: 'journal/', label: 'Journal', desc: 'Plain advice for first trekkers', icon: 'book-open' },
 ];
 
@@ -28,6 +29,7 @@ export const SERVICES = [
   { href: 'services/porters/', label: 'Porters', desc: 'Fairly paid, insured and properly equipped', icon: 'backpack' },
   { href: 'services/agencies/', label: 'Agencies', desc: 'Registered companies for permits and logistics', icon: 'building-2' },
   { href: 'gear/', label: 'Gear', desc: 'Rent or buy trekking equipment in Nepal', icon: 'store' },
+  { href: 'shop/', label: 'Gear shop', desc: 'Every piece of kit, priced, with a kit list', icon: 'shopping-bag' },
   { href: 'partners/', label: 'Join as a partner', desc: 'List your services on TrekkSewa', icon: 'handshake' },
 ];
 
@@ -64,6 +66,7 @@ const FOOTER = [
       ['services/porters/', 'Porters'],
       ['services/agencies/', 'Agencies'],
       ['gear/', 'Gear marketplace'],
+      ['shop/', 'Gear shop'],
       ['partners/', 'Become a partner'],
     ],
   },

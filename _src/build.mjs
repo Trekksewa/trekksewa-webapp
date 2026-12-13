@@ -50,6 +50,7 @@ const readJson = (name, fallback) => {
 };
 content.seasons = readJson('seasons.json', []);
 content.gear = readJson('gear.json', { categories: [] });
+content.shop = readJson('shop.json', { items: [] });
 content.faq = readJson('faq.json', []);
 content.conditions = readJson('conditions.json', {});
 content.packing = readJson('packing.json', { groups: [] });

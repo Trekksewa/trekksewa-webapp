@@ -89,6 +89,38 @@ create policy "public can ask for help" on public.trip_requests
 
 create index if not exists trip_requests_status_idx on public.trip_requests (status, created_at desc);
 
+-- ------------------------------------------------------------------ gear orders (private)
+
+-- A trekker's kit list from the gear shop ("Add to my kit list" -> "Send my kit list").
+-- This is a request for a quote, not a sale: nobody is charged anything through this table.
+create table if not exists public.gear_orders (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  name        text not null check (char_length(name) between 1 and 120),
+  email       text check (email is null or email = '' or (char_length(email) <= 160 and email like '%_@_%')),
+  whatsapp    text check (whatsapp is null or char_length(whatsapp) <= 40),
+  message     text check (message is null or char_length(message) <= 2000),
+  items       jsonb not null default '[]'::jsonb check (jsonb_array_length(items) between 1 and 60),
+  items_text  text check (items_text is null or char_length(items_text) <= 4000),
+  -- set by admins only
+  status      text not null default 'new' check (status in ('new', 'quoted', 'closed')),
+  admin_notes text,
+  constraint gear_orders_reachable check (coalesce(email, '') <> '' or coalesce(whatsapp, '') <> '')
+);
+
+comment on table public.gear_orders is 'Kit lists from the gear shop. A request for a quote, never a payment. Holds personal contact details: never readable with the anon key.';
+
+alter table public.gear_orders enable row level security;
+
+drop policy if exists "public can send a kit list" on public.gear_orders;
+create policy "public can send a kit list" on public.gear_orders
+  for insert to anon, authenticated
+  with check (status = 'new' and admin_notes is null);
+
+-- No select, update or delete policy: the anon key can write a new row and nothing else.
+
+create index if not exists gear_orders_status_idx on public.gear_orders (status, created_at desc);
+
 -- ------------------------------------------------------------------ partners (published profiles)
 
 create table if not exists public.partners (

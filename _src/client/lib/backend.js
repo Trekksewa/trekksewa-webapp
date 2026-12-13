@@ -129,3 +129,51 @@ export async function submitTripRequest(request) {
   }
   return { ok: false, mode: 'preview', message: 'Requests are not switched on yet.' };
 }
+
+// ------------------------------------------------------------------ the gear shop's kit list
+
+const orderText = (o) =>
+  [
+    'Kit list from the TrekkSewa gear shop',
+    `Name: ${o.name}`,
+    o.email ? `Email: ${o.email}` : '',
+    o.whatsapp ? `WhatsApp/phone: ${o.whatsapp}` : '',
+    '',
+    'Items:',
+    ...o.items.map((it) => `- ${it.name} x${it.qty} (${it.mode}, ${it.price})`),
+    o.message ? `\nNote: ${o.message}` : '',
+  ]
+    .filter((line, i, all) => line !== '' || (i > 0 && all[i - 1] !== ''))
+    .join('\n');
+
+/**
+ * Send a kit list from the gear shop: a request for a quote, never a payment. To the database
+ * when one is configured, else through TrekkSewa's WhatsApp number or email address with the
+ * list written out. Returns { ok: true, via } | { ok: false, mode, message }.
+ */
+export async function submitGearOrder(order) {
+  const channel = requestChannel();
+  const text = orderText(order);
+  if (channel.kind === 'database') {
+    try {
+      const res = await fetch(endpoint('gear_orders'), {
+        method: 'POST',
+        headers: headers({ Prefer: 'return=minimal' }),
+        body: JSON.stringify({ name: order.name, email: order.email, whatsapp: order.whatsapp, message: order.message, items: order.items, items_text: text }),
+      });
+      if (res.ok) return { ok: true, via: 'database' };
+      return { ok: false, mode: 'error', message: `The server answered ${res.status}. Please try again in a moment.` };
+    } catch {
+      return { ok: false, mode: 'error', message: 'No connection. Please try again when you have signal.' };
+    }
+  }
+  if (channel.kind === 'whatsapp') {
+    window.open(`https://wa.me/${channel.to}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    return { ok: true, via: 'whatsapp' };
+  }
+  if (channel.kind === 'email') {
+    location.href = `mailto:${channel.to}?subject=${encodeURIComponent('Kit list from the gear shop')}&body=${encodeURIComponent(text)}`;
+    return { ok: true, via: 'email' };
+  }
+  return { ok: false, mode: 'preview', message: 'Requests are not switched on yet.' };
+}

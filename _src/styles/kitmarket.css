@@ -1,0 +1,328 @@
+/* The kit marketplace (templates/kitmarket.mjs, client/lib/kitmarket.js): two trekkers who get
+   dressed, piece by piece, as the visitor scrolls down through the section — the stage stays
+   pinned while ten layers of clothing and gear appear on cue, one scroll-step at a time, the same
+   track/pin/run mechanics as the trail walk just above it.
+
+   By default both trekkers are already dressed, and the ten items are a plain grid of cards below
+   them: that is what visitors get without JavaScript, on a short screen, and when they ask for less
+   motion. kitmarket.js adds .is-live, which pins the stage and brings each item in — with a little
+   bounce — as its step comes up. */
+
+.mk {
+  --mk-skin-1: #c68658;
+  --mk-skin-2: #e0a06e;
+  --mk-hair-1: #2e2420;
+  --mk-hair-2: #4a3326;
+  --mk-brow: rgb(0 0 0 / 0.3);
+  --mk-base: #dd8a1c;
+  --mk-jacket: #1d7349;
+  --mk-jacket-dark: #165c3c;
+  --mk-trouser: #33504a;
+  --mk-trouser-dark: #22332f;
+  --mk-boot: #5a3d2b;
+  --mk-boot-dark: #43291b;
+  --mk-glove: #2f6db5;
+  --mk-hat: #f5cd72;
+  --mk-hat-band: #8f5a05;
+  --mk-glass: #26322e;
+  --mk-pack: #19649a;
+  --mk-pack-strap: #0c3554;
+  --mk-bottle: #3d9fdc;
+  --mk-pole: #415a54;
+  --mk-spike: #6c7882;
+  position: relative;
+  background: var(--paper);
+}
+:root[data-theme='dark'] .mk {
+  --mk-skin-1: #a66f49;
+  --mk-skin-2: #bd845a;
+  --mk-hair-1: #1c1512;
+  --mk-hair-2: #34241c;
+  --mk-base: #b87407;
+  --mk-jacket: #26905b;
+  --mk-jacket-dark: #165c3c;
+  --mk-trouser: #26403b;
+  --mk-trouser-dark: #182b27;
+  --mk-glove: #2280bd;
+  --mk-pack: #124c77;
+  --mk-pack-strap: #0c3554;
+}
+
+/* ---------------------------------------------------------------- the intro and its hint */
+.mk-intro {
+  padding-block: var(--s-8) 0;
+}
+.mk-hint {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-1);
+  font-weight: 600;
+}
+.mk-hint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.mk-hint-live {
+  display: none !important;
+}
+.mk.is-live .mk-hint-live {
+  display: inline-flex !important;
+}
+.mk.is-live .mk-hint-still {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- the stage: two trekkers */
+.mk-track {
+  position: relative;
+}
+.mk-pin {
+  padding-block: var(--s-6);
+}
+.mk-stage {
+  display: flex;
+  justify-content: center;
+}
+.mk-cast {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+}
+.mk-char {
+  width: 42%;
+  max-width: 11.5rem;
+}
+.mk-char-f {
+  margin-right: -11%;
+  z-index: 1;
+}
+.mk-char-m {
+  margin-top: 1.5rem;
+}
+.mk-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform: rotate(calc(var(--lean, 0) * 1deg));
+}
+.mk-char-f .mk-figure {
+  --mk-hair: var(--mk-hair-2);
+}
+.mk-char-m .mk-figure {
+  --mk-hair: var(--mk-hair-1);
+}
+.mk-shadow {
+  fill: rgb(0 0 0 / 0.14);
+}
+.mk-meter {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- the items, still: a grid */
+.mk-stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: var(--s-4);
+  max-width: var(--wrap);
+  margin: var(--s-5) auto 0;
+  padding: 0 var(--gutter) var(--s-8);
+  list-style: none;
+}
+.mk-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--card);
+}
+.mk-stop-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--r-2);
+  background: var(--pine-50);
+  color: var(--pine-700);
+}
+.mk-stop h3 {
+  margin: 0.15em 0 0;
+  font-size: var(--fs-3);
+}
+.mk-stop p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+}
+.mk-stop .badge {
+  justify-self: start;
+}
+
+/* ---------------------------------------------------------------- live: pinned and staged */
+.mk.is-live .mk-pin {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h) - var(--tabbar-h));
+  overflow: clip;
+  padding-block: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mk.is-live .mk-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+}
+.mk.is-live .mk-cast {
+  height: 100%;
+  align-items: center;
+}
+.mk.is-live .mk-char {
+  max-width: 14rem;
+}
+.mk.is-live .mk-meter {
+  display: flex;
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: max(0.75rem, 2.5vh);
+  align-items: center;
+  gap: 0.75rem;
+  width: min(28rem, calc(100% - 2 * var(--gutter)));
+  padding: 0.35rem 0.4rem 0.35rem 1rem;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--shadow-1);
+  font-size: var(--fs-0);
+  translate: -50% 0;
+}
+:root[data-theme='dark'] .mk.is-live .mk-meter {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+}
+.mk-meter-read {
+  display: flex;
+  gap: 0.35rem;
+  min-width: 4.5em;
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mk-meter-read span + span {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.mk-meter-bar {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--paper-3);
+}
+.mk-meter-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.mk-meter-bar i {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.mk-meter-bar i.is-passed {
+  background: var(--accent);
+}
+.mk-skip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--r-pill);
+  color: var(--link);
+  font-weight: 650;
+  font-size: var(--fs-0);
+  text-decoration: none;
+}
+.mk-skip:hover {
+  background: var(--paper-2);
+}
+
+/* the current item floats over the stage, one at a time, like a caption card */
+.mk.is-live .mk-stops {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.mk.is-live .mk-stop {
+  position: absolute;
+  z-index: 7;
+  top: clamp(0.75rem, 4vh, 2rem);
+  left: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter)));
+  width: min(22rem, calc(100% - 2 * var(--gutter)));
+  margin: 0;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  translate: 0 10px;
+  pointer-events: none;
+  transition: opacity 0.35s ease, translate 0.35s ease;
+}
+:root[data-theme='dark'] .mk.is-live .mk-stop {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+}
+.mk.is-live .mk-stop.is-active {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+/* the long scroll track that paces the dressing; only present once live */
+.mk.is-live .mk-run {
+  display: block;
+  height: calc(var(--mk-steps, 10) * 40svh);
+}
+
+/* ---------------------------------------------------------------- the dressing itself */
+@media (prefers-reduced-motion: no-preference) {
+  .mk.is-live .mk-slot {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    opacity: 0;
+    transform: scale(0.5) translateY(10px) rotate(-6deg);
+    transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .mk.is-live .mk-slot.is-on {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+/* with reduced motion (or no script) every layer simply shows: nothing to animate, nothing missing */
+
+@media (max-width: 599.98px) {
+  .mk.is-live .mk-stop {
+    width: min(20rem, calc(100% - 2 * var(--gutter)));
+    padding: var(--s-3) var(--s-4);
+  }
+  .mk.is-live .mk-stop p {
+    font-size: var(--fs-0);
+  }
+  .mk-meter-read {
+    min-width: 0;
+  }
+}

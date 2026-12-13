@@ -19,6 +19,7 @@ const TOOLS = [
   ['services/porters/', 'Porters', 'Fairly paid, insured porters', 'hire porter load wage'],
   ['services/agencies/', 'Agencies', 'Registered trekking companies', 'agency company operator taan'],
   ['gear/', 'Gear marketplace', 'Rent or buy trekking gear in Nepal', 'rent buy sleeping bag down jacket boots thamel'],
+  ['shop/', 'Gear shop', 'Every piece of trekking kit, priced, with a kit list', 'buy shop kit list boots jacket poles gloves headlamp backpack'],
   ['partners/', 'Join as a partner', 'List your services on TrekkSewa', 'register enroll apply guide porter agency shop'],
 ];
 

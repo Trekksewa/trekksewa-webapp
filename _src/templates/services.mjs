@@ -441,6 +441,7 @@ ${head(ctx, {
   title: 'Trekking gear in Nepal',
   lead: g.intro,
   seed: 59,
+  extra: html`<p><a class="btn" href="${u('shop/')}">${icon('shopping-bag', { size: 18 })}Shop the kit, item by item</a></p>`,
 })}
 <div class="wrap section-tight">
   <div class="section-head"><div><h2>What to bring, rent and buy</h2></div><a class="link-arrow" href="${u('tools/packing/')}">Build a packing list${icon('arrow-right', { size: 18 })}</a></div>
