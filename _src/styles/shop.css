@@ -3,17 +3,32 @@
    takes payment or holds stock — "Review and send" turns the list into one request for a quote. */
 
 .shop-item {
+  overflow: hidden;
+}
+.shop-item-art {
+  display: flex;
+  justify-content: center;
+  padding: var(--s-4) var(--s-4) 0;
+  background: var(--paper-2);
+}
+.shop-item-art .gear-art {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+.shop-item-body {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  padding: clamp(1rem, 0.8rem + 1vw, 1.5rem);
 }
 .shop-item-head {
   display: flex;
   align-items: flex-start;
+  justify-content: space-between;
   gap: 0.75rem;
 }
 .shop-item-head h3 {
-  margin: 0 0 0.3rem;
+  margin: 0;
   font-size: var(--fs-2);
 }
 .shop-item p.small {

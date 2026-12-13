@@ -1,0 +1,251 @@
+/* ---------- home: featured trek banner ---------- */
+/* One big, single link: the same procedural Himalayan skyline as the hero, carrying this trek's
+   own altitude profile traced across it like a route, with a headline and button laid over a
+   light veil. Clicking anywhere on it opens the trek. The ambient drift, clouds and glow are
+   decorative only (aria-hidden) and settle down under reduced motion; the route line itself is
+   always fully drawn unless JavaScript (data-ft, .is-live) arms its one-time entrance. */
+
+.ft-section {
+  padding-block: var(--s-8) 0;
+}
+.ft {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-4);
+  min-height: clamp(26rem, 19rem + 20vw, 34rem);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow-2);
+  transition: box-shadow 0.3s ease;
+}
+.ft:hover,
+.ft:focus-visible {
+  box-shadow: var(--shadow-3);
+}
+.ft:focus-visible {
+  outline: 3px solid var(--sky-600);
+  outline-offset: 4px;
+}
+
+.ft-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sky-top);
+}
+.ft-bg .landscape {
+  position: absolute;
+  inset: -4% -8%;
+  width: 116%;
+  height: 112%;
+}
+.ft:hover .ft-bg .landscape,
+.ft:focus-visible .ft-bg .landscape {
+  transform: scale(1.045);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ft-bg .landscape {
+    transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: ft-pan 26s ease-in-out infinite;
+  }
+}
+
+.ft-cloud {
+  position: absolute;
+  width: 30%;
+  max-width: 320px;
+  aspect-ratio: 5 / 2;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--snow) 94%, transparent), transparent 72%);
+  filter: blur(3px);
+  pointer-events: none;
+}
+.ft-cloud-a {
+  top: 12%;
+  left: -14%;
+  opacity: 0.6;
+}
+.ft-cloud-b {
+  top: 22%;
+  left: -34%;
+  width: 22%;
+  opacity: 0.4;
+}
+.ft-cloud-c {
+  top: 7%;
+  left: -24%;
+  width: 17%;
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ft-cloud-a {
+    animation: ft-drift 46s linear infinite;
+  }
+  .ft-cloud-b {
+    animation: ft-drift 64s linear infinite -18s;
+  }
+  .ft-cloud-c {
+    animation: ft-drift 36s linear infinite -9s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-cloud {
+    display: none;
+  }
+}
+
+.ft-route {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 25%;
+  height: 18%;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--gold-500) 65%, transparent));
+}
+.ft-route svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ft-route .pf-mini-area {
+  fill: var(--gold-300);
+  opacity: 0.25;
+}
+.ft-route .pf-mini-line {
+  stroke: var(--gold-600);
+  stroke-width: 2.4;
+}
+.ft.is-live .ft-route {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.8s cubic-bezier(0.25, 0.75, 0.3, 1) 0.2s;
+}
+.ft.is-live.is-seen .ft-route {
+  clip-path: inset(0 0 0 0);
+}
+.ft-walker {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--gold-300) 55%, transparent),
+    0 0 10px 2px var(--gold-500);
+  opacity: 0;
+}
+.ft.is-live.is-seen .ft-walker {
+  animation: ft-walk 7s cubic-bezier(0.45, 0, 0.55, 1) 2s infinite;
+}
+
+.ft-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--paper) 94%, transparent) 0%,
+      color-mix(in srgb, var(--paper) 86%, transparent) 38%,
+      color-mix(in srgb, var(--paper) 40%, transparent) 58%,
+      transparent 74%
+    ),
+    linear-gradient(0deg, color-mix(in srgb, var(--paper) 65%, transparent) 0%, transparent 44%);
+}
+.ft-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 34rem;
+  height: 100%;
+  justify-content: center;
+  padding: clamp(1.75rem, 1.3rem + 2.2vw, 3.25rem);
+}
+.ft-eyebrow {
+  color: var(--gold-700);
+}
+.ft-body h2 {
+  font-size: var(--fs-7);
+  margin: 0;
+  line-height: 1.04;
+}
+.ft-tagline {
+  font-size: var(--fs-3);
+  color: var(--ink-2);
+  max-width: 36ch;
+  margin: 0.1rem 0 0.3rem;
+}
+.ft-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  font-weight: 650;
+  font-size: var(--fs-1);
+  color: var(--ink-2);
+  margin-bottom: 0.5rem;
+}
+.ft-stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ft-btn {
+  box-shadow: var(--shadow-1);
+  transition: transform 0.2s ease, background-color 0.15s, box-shadow 0.2s ease;
+}
+.ft:hover .ft-btn,
+.ft:focus-visible .ft-btn {
+  background: var(--accent-strong);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-2);
+}
+
+@keyframes ft-pan {
+  0%,
+  100% {
+    transform: translateX(0) scale(1.01);
+  }
+  50% {
+    transform: translateX(-1.6%) scale(1.01);
+  }
+}
+@keyframes ft-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(380%);
+  }
+}
+@keyframes ft-walk {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .ft-body {
+    max-width: none;
+  }
+  .ft-body h2 {
+    font-size: var(--fs-6);
+  }
+}

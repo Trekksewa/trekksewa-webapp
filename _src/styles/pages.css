@@ -207,17 +207,6 @@
 .hero-credit a {
   color: inherit;
 }
-.hero-ridge {
-  position: relative;
-  height: clamp(48px, 8vw, 120px);
-  margin-bottom: -1px;
-}
-.hero-ridge .ridge-strip {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
 /* On a phone the copy and the finder stack up to more than a screen. The film fills the first
    screen only, so the peak shows beside the words rather than behind the form, and the words sit
    on a frosted panel instead of a veil over the whole picture. */

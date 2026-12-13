@@ -4,9 +4,10 @@ import { html, raw, jsonScript } from '../lib/html.mjs';
 import { icon } from '../lib/icons.mjs';
 import { logoMark, ridgeStrip } from '../lib/landscape.mjs';
 
-// The header carries one clear action and four places. Everything else lives under "More".
+// The header carries one clear action and these places. Everything else lives under "More".
 export const NAV = [
   { href: 'treks/', label: 'Treks', section: 'treks', icon: 'mountain-snow' },
+  { href: 'shop/', label: 'Shop', section: 'shop', icon: 'shopping-bag' },
   { href: 'services/', label: 'Guides & porters', section: 'services', icon: 'handshake' },
   { href: 'safety/', label: 'Safety', section: 'safety', icon: 'heart-pulse' },
   { href: 'support/', label: 'Help', section: 'about', icon: 'life-buoy' },

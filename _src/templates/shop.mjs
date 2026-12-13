@@ -7,6 +7,7 @@
 import { html, raw } from '../lib/html.mjs';
 import { icon } from '../lib/icons.mjs';
 import { ridgeStrip } from '../lib/landscape.mjs';
+import { gearArt } from '../lib/gearart.mjs';
 import { note } from './partials.mjs';
 
 const head = (ctx, { crumbs, title, lead, seed, extra }) => html`<header class="page-head">
@@ -50,8 +51,11 @@ ${groups.map(
     <div class="grid grid-3 shop-grid">
       ${g.items.map((it) => {
         const [label, cls] = MODE[it.mode] || MODE.either;
-        return html`<article class="card card-pad shop-item" data-shop-item="${it.id}" data-shop-name="${it.name}" data-shop-price="${it.price}" data-shop-mode="${it.mode}">
-          <div class="shop-item-head"><span class="feature-icon">${icon(it.icon, { size: 22 })}</span><div><h3>${it.name}</h3><span class="badge ${cls}">${label}</span></div></div>
+        const art = gearArt(it.category);
+        return html`<article class="card shop-item" data-shop-item="${it.id}" data-shop-name="${it.name}" data-shop-price="${it.price}" data-shop-mode="${it.mode}">
+          ${art ? html`<div class="shop-item-art">${raw(art)}</div>` : ''}
+          <div class="shop-item-body">
+          <div class="shop-item-head"><h3>${it.name}</h3><span class="badge ${cls}">${label}</span></div>
           <p class="small">${it.note}</p>
           <p class="shop-item-price">${it.price}</p>
           <div class="shop-item-actions">
@@ -61,6 +65,7 @@ ${groups.map(
               <button type="button" class="stepper-btn" data-shop-step="1" aria-label="One more ${it.name}">${icon('plus', { size: 16 })}</button>
             </div>
             <button type="button" class="btn btn-sm" data-shop-add>${icon('shopping-bag', { size: 16 })}Add to my kit list</button>
+          </div>
           </div>
         </article>`;
       })}
@@ -78,7 +83,7 @@ ${groups.map(
   return {
     title: 'The Gear Shop: Trekking Kit for Nepal, Priced and Explained',
     description: 'Thirty-three pieces of trekking kit for Nepal, each priced and explained. Build a kit list and send it to TrekkSewa for a quote on renting or buying each one.',
-    section: 'services',
+    section: 'shop',
     scripts: ['shop'],
     crumbs: [['gear/', 'Gear'], [null, 'Shop']],
     body,

@@ -7,6 +7,7 @@ import * as store from '../lib/store.js';
 import { MONTHS } from '../../lib/format.mjs';
 import { trailWalk } from '../lib/trailwalk.js';
 import { kitMarket } from '../lib/kitmarket.js';
+import { featuredTrek } from '../lib/featuredtrek.js';
 
 // ------------------------------------------------------------------ the film behind the hero
 // The poster picture is the page's first paint and stays put when there is no video. The film
@@ -23,6 +24,10 @@ if (walk) trailWalk(walk);
 // ------------------------------------------------------------------ the kit marketplace
 const market = $('[data-kitmarket]');
 if (market) kitMarket(market);
+
+// ------------------------------------------------------------------ the featured trek banner
+const featured = $('[data-ft]');
+if (featured) featuredTrek(featured);
 
 function heroFilm(box) {
   const button = $('[data-hero-motion]');
