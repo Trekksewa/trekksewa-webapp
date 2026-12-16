@@ -57,7 +57,7 @@ export const describe = (code, isDay = true) => {
 const TTL = 60 * 60 * 1000;
 
 /** Fetch JSON from the forecast service, marking rate-limit refusals so the page can say so. */
-async function request(params) {
+export async function request(params) {
   const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status}`);

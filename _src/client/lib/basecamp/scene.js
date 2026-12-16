@@ -6,13 +6,14 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Ground } from './terrain.js';
 import { Sky } from './sky.js';
 import { buildCamp } from './camp.js';
+import { Ruler, Trail } from './measure.js';
 
 const FAR = { 1: 30000, 2: 11000, 3: 3400, 4: 1300 }; // how far away a label of each rank still shows
 const HOME = { lon: 86.861, lat: 27.9985, look: 95, up: 8, dist: 3400, exact: true };
 const rad = THREE.MathUtils.degToRad;
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 
-export async function start({ canvas, labels, data, places, heightsUrl, reduced, lite, onpick, onlost }) {
+export async function start({ canvas, labels, data, places, heightsUrl, reduced, lite, onpick, onlost, onreadout, onmeasure }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -27,6 +28,9 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
   const sky = new Sky(scene, renderer, { shadow: lite ? 2048 : 4096, radius: 9500 });
   const camp = buildCamp({ ground, sky, places, data, lite });
   scene.add(camp.root);
+  const ruler = new Ruler(ground, { width: camp.width, dim: camp.dim });
+  scene.add(ruler.root);
+  const trail = new Trail(ground, data.walk);
   // nothing that stands on the ground casts a shadow: at this scale only the mountains do
   let dirty = true;
   ground.onchange = () => (dirty = true);
@@ -122,11 +126,12 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
   // ------------------------------------------------------------------ labels
   const pins = places.map((p) => {
     const el = labels.querySelector(`[data-pin="${p.id}"]`);
-    el.addEventListener('click', () => onpick(p.id));
+    el.addEventListener('click', () => (measuring ? addPoint(camp.spot[p.id]) : onpick(p.id)));
     const lift = p.group === 'peaks' ? 130 : p.group === 'climb' ? 30 : 15;
     return { ...p, el, pos: camp.spot[p.id].clone().setY(camp.spot[p.id].y + lift), shown: false };
   });
   let chosen = null;
+  const known = new Map();
   const v = new THREE.Vector3();
   const hidden = (pos) => {
     // walk from the camera towards the label and see whether a ridge is in the way
@@ -139,14 +144,14 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
     return false;
   };
   // the buttons and the card are in the way too
-  const chrome = ['.bx-head', '.bx-time', '.bx-tools', '.bx-bar', '.bx-card', '.bx-list', '.bx-hint'].map((c) => canvas.parentElement.querySelector(c));
+  const chromeOf = () => ['.bx-head', '.bx-time', '.bx-tools', '.bx-bar', '.bx-card', '.bx-list', '.bx-hint', '.bx-panel:not([hidden])', '.bx-readout'].map((c) => canvas.parentElement.querySelector(c));
   let blocked = [];
   let blockedAt = -1e9;
   const measure = () => {
     if (performance.now() - blockedAt < 400) return;
     blockedAt = performance.now();
     const o = canvas.getBoundingClientRect();
-    blocked = chrome.map((el) => el.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]);
+    blocked = chromeOf().filter(Boolean).map((el) => el.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]);
   };
   const drawLabels = () => {
     measure();
@@ -211,6 +216,70 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
     }
     return best[1];
   };
+  // where a ray from the screen meets the ground: walk along it, then close in on the crossing
+  const ndc = (px, py) => new THREE.Vector2((px / size.w) * 2 - 1, -(py / size.h) * 2 + 1);
+  const p = new THREE.Vector3();
+  const outside = (q) => Math.abs(q.x) > ground.width * 0.497 || Math.abs(q.z) > ground.depth * 0.497;
+  const groundAt = (px, py) => {
+    ray.setFromCamera(ndc(px, py), camera);
+    const { origin, direction } = ray.ray;
+    const above = (t) => {
+      p.copy(origin).addScaledVector(direction, t);
+      return p.y - ground.heightAt(p.x, p.z);
+    };
+    let [before, t] = [0, camera.near];
+    for (let i = 0; i < 500 && t < 70000; i++) {
+      const gap = above(t);
+      // past the edge of the block and heading further out: it will not come back
+      if (outside(p) && p.x * direction.x + p.z * direction.z > 0) return null;
+      if (gap < 0) {
+        let [a, b] = [before, t];
+        for (let k = 0; k < 14; k++) {
+          const m = (a + b) / 2;
+          if (above(m) < 0) b = m;
+          else a = m;
+        }
+        above(b);
+        return outside(p) ? null : new THREE.Vector3(p.x, ground.heightAt(p.x, p.z), p.z);
+      }
+      before = t;
+      t += Math.max(1.5, gap * 0.4);
+    }
+    return null;
+  };
+
+  // ------------------------------------------------------------------ heights and distances
+  let measuring = false;
+  const reportMeasure = () => onmeasure?.(ruler.summary());
+  const addPoint = (q) => {
+    ruler.add(q);
+    dirty = true;
+    reportMeasure();
+  };
+  let hover = null;
+  let readAt = 0;
+  let lastRead = '';
+  const readout = (force) => {
+    if (!onreadout || (!force && performance.now() - readAt < 120)) return;
+    readAt = performance.now();
+    const spot = hover && groundAt(hover[0], hover[1]);
+    const q = spot || controls.target;
+    const [lon, lat] = ground.lonLat(q.x, q.z);
+    // how many metres a pixel covers where the view is pointed, for the scale bar
+    const perPixel = (2 * camera.position.distanceTo(controls.target) * Math.tan(rad(camera.fov / 2))) / size.h;
+    v.copy(controls.target).project(camera);
+    const aim = [(v.x * 0.5 + 0.5) * size.w, (-v.y * 0.5 + 0.5) * size.h];
+    const now = { at: spot ? 'pointer' : 'middle', height: q.y, lon, lat, perPixel, aim };
+    const key = `${now.at}${Math.round(q.y)}${lon.toFixed(4)}${lat.toFixed(4)}${perPixel.toFixed(2)}${aim.map(Math.round)}`;
+    if (key === lastRead) return;
+    lastRead = key;
+    onreadout(now);
+  };
+  canvas.addEventListener('pointerleave', () => {
+    hover = null;
+    readout(true);
+  });
+
   let down = null;
   canvas.addEventListener('pointerdown', (e) => (down = e.isPrimary && e.button === 0 ? [e.offsetX, e.offsetY, performance.now()] : null));
   canvas.addEventListener('pointerup', (e) => {
@@ -218,6 +287,11 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
     const still = Math.hypot(e.offsetX - down[0], e.offsetY - down[1]) < 7 && performance.now() - down[2] < 600;
     down = null;
     if (!still) return;
+    if (measuring) {
+      const q = groundAt(e.offsetX, e.offsetY);
+      if (q) addPoint(q);
+      return;
+    }
     const id = pickAt(e.offsetX, e.offsetY);
     if (id) onpick(id);
   });
@@ -225,7 +299,9 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || e.buttons || performance.now() - hoverAt < 90) return;
     hoverAt = performance.now();
-    canvas.style.cursor = pickAt(e.offsetX, e.offsetY) ? 'pointer' : '';
+    hover = [e.offsetX, e.offsetY];
+    readout(true);
+    canvas.style.cursor = measuring ? 'crosshair' : pickAt(e.offsetX, e.offsetY) ? 'pointer' : '';
   });
 
   // ------------------------------------------------------------------ drawing
@@ -272,6 +348,7 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
     }
     sky.dome.position.copy(camera.position);
     camp.width.value = THREE.MathUtils.clamp(dist * 0.0017, 0.7, 14);
+    ruler.resize(camp.width.value);
     if (sky.update(dt)) {
       renderer.shadowMap.needsUpdate = true;
       dirty = true;
@@ -292,6 +369,7 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
     camp.tick(clock, sky.name);
     renderer.render(scene, camera);
     drawLabels();
+    readout();
   };
 
   const loop = (now) => {
@@ -381,5 +459,52 @@ export async function start({ canvas, labels, data, places, heightsUrl, reduced,
         t.y = ground.heightAt(t.x, t.z);
       }),
     mapTiles: () => ground.mapTiles,
+    setContours(on) {
+      ground.uniforms.uContour.value = on ? 1 : 0;
+      dirty = true;
+    },
+    measure(on, from) {
+      measuring = on;
+      ruler.clear();
+      if (on && from) ruler.add(camp.spot[from]);
+      canvas.style.cursor = on ? 'crosshair' : '';
+      dirty = true;
+      reportMeasure();
+    },
+    undoPoint() {
+      ruler.undo();
+      dirty = true;
+      reportMeasure();
+    },
+    clearPoints() {
+      ruler.clear();
+      dirty = true;
+      reportMeasure();
+    },
+    /** The ground model's height at a place, in metres. */
+    heightOf: (id) => camp.spot[id].y,
+    /**
+     * How far a place is from where people stay: on foot along the mapped trail when it is near
+     * the trail, otherwise in a straight line from Base Camp.
+     */
+    distances(id) {
+      if (known.has(id)) return known.get(id);
+      const here = camp.spot[id];
+      const byName = (x) => places.find((q) => q.id === x);
+      const out = {};
+      if (trail.gap(here) < 120) {
+        const ref = id === 'gorak-shep' ? 'base-camp' : 'gorak-shep';
+        const there = camp.spot[ref];
+        // describe the walk uphill, the way people mostly do it
+        const up = here.y >= there.y;
+        const walk = up ? trail.between(there, here) : trail.between(here, there);
+        if (walk && walk.along > 60) out.walk = { ...walk, ref, refName: byName(ref).name, up };
+      }
+      const base = camp.spot['base-camp'];
+      out.straight = Math.hypot(here.x - base.x, here.z - base.z);
+      out.rise = here.y - base.y;
+      known.set(id, out);
+      return out;
+    },
   };
 }

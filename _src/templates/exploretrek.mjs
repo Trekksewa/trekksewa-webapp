@@ -80,7 +80,27 @@ export function exploreTrekPage(ctx) {
     <button type="button" class="bx-chip" data-places aria-expanded="false" aria-controls="bx-list">${icon('list', { size: 18 })}Places</button>
     <button type="button" class="bx-chip" data-map-look aria-pressed="false">${icon('map', { size: 18 })}Map view</button>
     <button type="button" class="bx-chip" data-snow aria-pressed="false">${icon('snowflake', { size: 18 })}Snow</button>
+    <button type="button" class="bx-chip" data-open="weather" aria-pressed="false" aria-controls="bx-weather">${icon('cloud-sun', { size: 18 })}<span>Weather</span><span class="bx-chip-temp" data-chip-temp></span></button>
+    <button type="button" class="bx-chip" data-open="measure" aria-pressed="false" aria-controls="bx-measure">${icon('ruler', { size: 18 })}Measure</button>
+    <button type="button" class="bx-chip" data-contours aria-pressed="false">${icon('spline', { size: 18 })}Height lines</button>
   </div>
+
+  <div class="bx-panel" id="bx-weather" data-panel="weather" role="region" aria-label="Weather now" hidden>
+    <div class="bx-list-head"><strong>${icon('cloud-sun', { size: 18 })}Weather now</strong><button type="button" class="icon-btn" data-panel-close aria-label="Close the weather">${icon('x')}</button></div>
+    <div class="bx-panel-body" data-weather aria-live="polite"><p class="bx-quiet">Loading the latest weather…</p></div>
+  </div>
+
+  <div class="bx-panel" id="bx-measure" data-panel="measure" role="region" aria-label="Measure" hidden>
+    <div class="bx-list-head"><strong>${icon('ruler', { size: 18 })}Measure</strong><button type="button" class="icon-btn" data-panel-close aria-label="Stop measuring">${icon('x')}</button></div>
+    <div class="bx-panel-body" data-measure aria-live="polite"></div>
+  </div>
+
+  <div class="bx-readout" data-readout data-needs-scene hidden>
+    <p class="bx-read-height"><span data-read-label>Height</span> <strong data-read-height>–</strong> <small data-read-feet></small></p>
+    <p class="bx-read-where" data-read-where></p>
+    <p class="bx-scale"><i data-scale-bar></i><span data-scale-text></span></p>
+  </div>
+  <span class="bx-aim" data-aim aria-hidden="true" hidden></span>
 
   <div class="bx-list" id="bx-list" data-list hidden>
     <div class="bx-list-head"><strong>Where to?</strong><button type="button" class="icon-btn" data-list-close aria-label="Close the list">${icon('x')}</button></div>
@@ -92,7 +112,7 @@ export function exploreTrekPage(ctx) {
   <div class="bx-card" data-card role="region" aria-live="polite" aria-label="About this place" hidden></div>
 
   <p class="bx-hint" data-hint hidden><span class="bx-mouse">Drag to move. Right-drag to turn. Scroll to zoom. Click anything to find out what it is.</span><span class="bx-touch">Drag to move. Use two fingers to zoom and turn. Tap anything to find out what it is.</span></p>
-  <p class="bx-credit">Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> · <a href="${u('credits/#explore')}">Heights</a></p>
+  <p class="bx-credit"><span class="bx-wide">Map data </span>© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a> · <a href="${u('credits/#explore')}">Heights</a> · <span class="bx-wide">Weather </span><a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a></p>
 
   <div class="bx-wait" data-wait>
     <div>
@@ -126,6 +146,13 @@ export function exploreTrekPage(ctx) {
       </div>
     </section>`,
   )}
+  <section class="bx-group bx-tools-text">
+    <h2>Heights, distances and weather</h2>
+    <p><strong>Height.</strong> Point at the ground to read its height, or on a touch screen look at the small ring in the middle of the view. A scale bar shows how far a stretch of ground is. Turn on <em>Height lines</em> for a line every 50 metres and a thicker one every 250 metres.</p>
+    <p><strong>Distance.</strong> Each place says how far it is from Gorak Shep, the last lodge, on foot along the trail, or from Base Camp in a straight line. <em>Measure</em> lets you click or tap points on the ground, or place labels, and gives the distance over the ground, the straight-line distance, the climb and the drop, with a height profile.</p>
+    <p><strong>Weather.</strong> <em>Weather</em> shows conditions now at Base Camp, Gorak Shep and the summit of Everest, including the jet-stream wind at about 9,000 metres, from the free <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> service. It updates every 15 minutes and can set the 3D map's time of day and snow to match. It is a computer model, not a reading from a weather station: ask locally before you set off.</p>
+    <p class="small muted">Walking times assume an unhurried altitude pace of about 2 km an hour plus an hour for every 400 metres of climb. Heights from the ground model can be 100 metres or so out, and it rounds off the summits.</p>
+  </section>
   <p class="small muted">Map data © OpenStreetMap contributors, as of ${longDate(content.basecampMap.asOf)}. Heights on the labels are the published ones; the ground model is coarser and rounds off sharp summits. This is for looking around, not for navigation.</p>
   <p><a class="btn btn-lg" href="${u(`plan/?trek=${trek.slug}`)}">${icon('calendar-check', { size: 20 })}Plan this trek</a></p>
 </div>
@@ -133,7 +160,7 @@ export function exploreTrekPage(ctx) {
 
   return {
     title: 'Everest Base Camp in 3D, by day and night',
-    description: 'Fly around Everest Base Camp on a 3D map: the tents, the Khumbu Icefall, Gorak Shep, Kala Patthar and the summits, at sunrise, in daylight, at sunset and at night.',
+    description: 'Fly around Everest Base Camp on a 3D map: the tents, the Khumbu Icefall, Gorak Shep, Kala Patthar and the summits, by day and night, with heights, walking distances and live weather.',
     section: 'treks',
     scripts: ['explore-trek'],
     styles: ['exploremap'],

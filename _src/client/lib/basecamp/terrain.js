@@ -47,6 +47,7 @@ uniform sampler2D uNormals;
 uniform sampler2D uFeatures;
 uniform sampler2D uOsm;
 uniform float uMap;
+uniform float uContour;
 varying vec3 vWorld;
 varying vec2 vGrid;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -131,7 +132,7 @@ export class Ground {
     this.width = area.w * tile;
     this.depth = area.h * tile;
     [this.w, this.h] = grid;
-    this.uniforms = { uMap: { value: 0 } };
+    this.uniforms = { uMap: { value: 0 }, uContour: { value: 0 } };
   }
 
   /** Longitude and latitude to 0..1 across the area, from the north-west corner. */
@@ -146,6 +147,17 @@ export class Ground {
   xz(lon, lat) {
     const [u, v] = this.uv(lon, lat);
     return [(u - 0.5) * this.width, (v - 0.5) * this.depth];
+  }
+
+  /** Metres east and south of the middle back to longitude and latitude. */
+  lonLat(x, z) {
+    const { area } = this.doc;
+    const n = 2 ** area.z;
+    const u = x / this.width + 0.5;
+    const v = z / this.depth + 0.5;
+    const lon = ((u * area.w + area.x) / n) * 360 - 180;
+    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (v * area.h + area.y)) / n))) * 180) / Math.PI;
+    return [lon, lat];
   }
 
   at(lon, lat, lift = 0) {
@@ -353,7 +365,13 @@ export class Ground {
            slope = normalize(slope - rough * mix(0.16, 0.75, gentle) * (1.0 - uMap * 0.75));
            vec3 drawn = texture2D(uOsm, vGrid).rgb;
            vec3 land = groundColour(slope, crag.x);
-           diffuseColor.rgb = mix(land, drawn, uMap);`,
+           diffuseColor.rgb = mix(land, drawn, uMap);
+           // height lines: thin every 50 m, thick every 250 m, fading out where they would crowd together
+           float perPixel = max(fwidth(vWorld.y), 0.001);
+           float thin = 1.0 - smoothstep(0.6, 1.6, abs(fract(vWorld.y / 50.0 + 0.5) - 0.5) * 50.0 / perPixel);
+           float thick = 1.0 - smoothstep(1.3, 2.8, abs(fract(vWorld.y / 250.0 + 0.5) - 0.5) * 250.0 / perPixel);
+           float lines = max(thin * 0.75 * smoothstep(12.0, 4.0, perPixel), thick * smoothstep(60.0, 18.0, perPixel));
+           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.16, 0.02), lines * uContour);`,
         )
         .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(slope, 0.0)).xyz);');
     };
