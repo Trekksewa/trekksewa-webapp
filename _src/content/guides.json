@@ -1,0 +1,379 @@
+{
+  "sample": true,
+  "asOf": "2026-12",
+  "sampleNote": "These eight guides are sample profiles, written to show how guide profiles will work on TrekkSewa. The people and their reviews are made up. We are enrolling our first real guides now, and each one's licence, first-aid certificate and insurance will be checked before their profile goes up.",
+  "intro": "Every guide here walks the routes they list, again and again. See who they are, what they hold, what they charge and what trekkers say about them, then ask for the dates you want.",
+  "rateIncludes": "The guide's food, bed and insurance on the trek",
+  "rateExcludes": "Flights, buses and jeeps, your permits, your own food and bed, and the tip",
+  "scores": [
+    { "id": "safety", "label": "Safety and altitude care" },
+    { "id": "knowledge", "label": "Local knowledge" },
+    { "id": "communication", "label": "Communication" },
+    { "id": "pace", "label": "Pace and flexibility" },
+    { "id": "value", "label": "Value" }
+  ],
+  "guides": [
+    {
+      "slug": "nima-ongchu-sherpa",
+      "name": "Nima Ongchu Sherpa",
+      "nameNe": "निमा ओङ्छु शेर्पा",
+      "pronoun": "he",
+      "tagline": "Born under Ama Dablam. Fifteen seasons on the high passes of Khumbu.",
+      "home": "Phortse, Solukhumbu",
+      "homePlace": "phortse",
+      "base": "Lukla and Kathmandu",
+      "community": "Sherpa",
+      "since": 2011,
+      "porterYears": 4,
+      "treksLed": 96,
+      "highest": "kala-patthar",
+      "languages": [
+        { "name": "Sherpa", "level": "native" },
+        { "name": "Nepali", "level": "fluent" },
+        { "name": "English", "level": "fluent" },
+        { "name": "Hindi", "level": "conversational" }
+      ],
+      "regions": ["everest"],
+      "treks": ["everest-base-camp", "everest-three-passes", "gokyo-lakes", "everest-base-camp-via-gokyo", "ama-dablam-base-camp"],
+      "specialties": ["High passes", "Acclimatization", "First time at altitude", "Monasteries"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2011 },
+        { "name": "Advanced Wilderness First Aid", "by": "Himalayan Rescue Association", "year": 2025 },
+        { "name": "Basic ice and rope skills", "by": "Khumbu Climbing Center", "year": 2016 }
+      ],
+      "groupMax": 8,
+      "rateUsd": 40,
+      "responseHours": 6,
+      "bio": [
+        "Nima grew up in Phortse, a village of stone houses and potato fields across the valley from Tengboche. Like many boys there he started on the trail as a porter at seventeen, carrying for climbing teams on their way to base camp, and took the guide course in Kathmandu four years later.",
+        "He has led the Everest Base Camp trek more times than he has counted, and the Three Passes route about thirty times. He is careful, quiet and unhurried above 4,000 metres: he checks oxygen saturation every evening, and he will turn a group around rather than push a pass in bad weather.",
+        "Out of season he helps his parents with the yaks and teaches English to children at the Phortse school."
+      ],
+      "askMe": ["Why Phortse is famous for its climbers", "The best rest day walks from Namche and Dingboche", "Which pass to cross first in your month"],
+      "quote": "The mountain will be there next year. You need to be too.",
+      "portrait": { "skin": "medium", "hair": "#1d1714", "hairStyle": "short", "headwear": "beanie", "hatColor": "#c0392b", "hatAccent": "#f2c230", "jacket": "down", "jacketColor": "#e67e22", "accent": "#f2c230", "sunglasses": true, "flags": true, "grin": true, "squint": true },
+      "reviews": [
+        { "by": "Hannah M.", "from": "United Kingdom", "date": "2026-10", "trek": "everest-three-passes", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "Got us over all three passes, and knew when to wait", "text": "We were held in Lobuche for a day because of wind on the Kongma La. Nima explained exactly why, found us a warmer lodge and had us over the next morning in clear sky. He checked our oxygen every evening and never made a fuss about it. At his family's house in Phortse we had the best potato pancakes of the trip." },
+        { "by": "Daniel K.", "from": "Germany", "date": "2026-04", "trek": "everest-base-camp", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 4, "pace": 5, "value": 5 }, "title": "Calm and very safe", "text": "My father is 64 and Nima set a pace that worked for him the whole way. When my father had a headache in Dingboche we stayed an extra night and it passed. He does not talk a lot on the trail, but every question we asked got a full answer in the evening." },
+        { "by": "Priya S.", "from": "India", "date": "2025-11", "trek": "gokyo-lakes", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 4 }, "title": "Gokyo Ri at sunrise was worth every step", "text": "He told us which lodge in Gokyo has the window that looks straight at the lake, and he was right. He also spoke Hindi with my mother, which made her very happy." },
+        { "by": "Tom R.", "from": "Australia", "date": "2025-10", "trek": "everest-base-camp-via-gokyo", "rating": 4, "scores": { "safety": 5, "knowledge": 5, "communication": 4, "pace": 4, "value": 4 }, "title": "Excellent guide, a little strict on timings", "text": "Breakfast at six every day, no exceptions. I complained at the time, and then I understood on the Cho La when the cloud came in at noon. Very knowledgeable about the glaciers and the history of the climbers.", "reply": "Thank you Tom. Six o'clock is for the Cho La, not for me! Come back for Island Peak." }
+      ]
+    },
+    {
+      "slug": "sita-gurung",
+      "name": "Sita Gurung",
+      "nameNe": "सीता गुरुङ",
+      "pronoun": "she",
+      "tagline": "Annapurna guide from Ghandruk, and a favourite of women travelling alone.",
+      "home": "Ghandruk, Kaski",
+      "homePlace": "ghandruk",
+      "base": "Pokhara",
+      "community": "Gurung",
+      "since": 2015,
+      "porterYears": 0,
+      "treksLed": 71,
+      "highest": "mardi-himal-base-camp",
+      "languages": [
+        { "name": "Gurung", "level": "native" },
+        { "name": "Nepali", "level": "fluent" },
+        { "name": "English", "level": "fluent" },
+        { "name": "French", "level": "basic" }
+      ],
+      "regions": ["annapurna"],
+      "treks": ["annapurna-base-camp", "ghorepani-poon-hill", "mardi-himal", "ghandruk-loop", "khopra-ridge"],
+      "specialties": ["Women-only groups", "Solo women travellers", "First treks", "Gurung culture"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2015 },
+        { "name": "Wilderness First Aid", "by": "KEEP (Kathmandu Environmental Education Project)", "year": 2025 },
+        { "name": "Women's trekking guide training", "by": "A women's guide programme in Pokhara", "year": 2014 }
+      ],
+      "groupMax": 8,
+      "rateUsd": 32,
+      "responseHours": 4,
+      "bio": [
+        "Sita grew up in Ghandruk, the big Gurung village on the way to Annapurna Base Camp, where her family still keeps a small lodge. She trained as a guide in a programme for women in Pokhara, at a time when almost every guide on the trail was a man.",
+        "Today about half the people she walks with are women travelling alone or with a friend. She is warm, organised and good at noticing when somebody is quieter than usual. On the way to base camp she knows which bends of the Modi Khola are safe in the monsoon and which lodges in Chhomrong still have hot water at night.",
+        "She is happiest on the Mardi Himal ridge in spring, when the rhododendron forest below High Camp is in flower."
+      ],
+      "askMe": ["Gurung food, and where to try it", "Travelling alone as a woman in Nepal", "How busy Annapurna Base Camp is in your month"],
+      "quote": "A first trek should make you want a second one.",
+      "portrait": { "skin": "medium", "hair": "#191412", "hairStyle": "braid", "headwear": "cap", "hatColor": "#1f7a7a", "hatAccent": "#f6f1e6", "jacket": "fleece", "jacketColor": "#2c8c6f", "accent": "#f2c230", "earrings": true, "grin": true },
+      "reviews": [
+        { "by": "Claire D.", "from": "France", "date": "2026-11", "trek": "mardi-himal", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "I felt safe from the first minute", "text": "My first trek, alone, and I was nervous. Sita sent me a packing list on WhatsApp the week before, met me at the bus, and taught me ten words of Gurung by Forest Camp. The view from High Camp at sunrise made me cry. She even tried her French on me." },
+        { "by": "Megan O.", "from": "United States", "date": "2026-04", "trek": "annapurna-base-camp", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "Like walking with a friend who knows everything", "text": "Three of us, all women, mid-forties. Sita kept us laughing and kept us going up the stone steps of Chhomrong. When my friend's knee hurt on the way down she found a porter for her bag the same morning." },
+        { "by": "Akiko T.", "from": "Japan", "date": "2025-12", "trek": "ghorepani-poon-hill", "rating": 5, "scores": { "safety": 5, "knowledge": 4, "communication": 5, "pace": 5, "value": 5 }, "title": "Perfect short trek", "text": "Only four days, but we saw so much. Sita took us through her own village at the end and her mother made us dal bhat." },
+        { "by": "Lena B.", "from": "Netherlands", "date": "2025-10", "trek": "khopra-ridge", "rating": 4, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 4, "value": 4 }, "title": "Quiet trail, great guide", "text": "Khopra was beautiful and empty. The only thing I would change: we walked a little slowly for me on the first two days. When I said so, Sita changed the plan straight away." }
+      ]
+    },
+    {
+      "slug": "bikash-tamang",
+      "name": "Bikash Tamang",
+      "nameNe": "विकास तामाङ",
+      "pronoun": "he",
+      "tagline": "Langtang and the Tamang villages, with a homestay in every valley.",
+      "home": "Briddim, Rasuwa",
+      "homePlace": "briddim",
+      "base": "Syabrubesi and Kathmandu",
+      "community": "Tamang",
+      "since": 2014,
+      "porterYears": 3,
+      "treksLed": 64,
+      "highest": "kyanjin-ri",
+      "languages": [
+        { "name": "Tamang", "level": "native" },
+        { "name": "Nepali", "level": "fluent" },
+        { "name": "English", "level": "good" },
+        { "name": "German", "level": "basic" }
+      ],
+      "regions": ["langtang"],
+      "treks": ["langtang-valley", "tamang-heritage-trail", "gosaikunda", "langtang-gosaikunda-helambu", "ruby-valley"],
+      "specialties": ["Homestays", "Tamang culture", "Birds and wildlife", "Short treks from Kathmandu"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2014 },
+        { "name": "Wilderness First Aid", "by": "KEEP (Kathmandu Environmental Education Project)", "year": 2024 }
+      ],
+      "groupMax": 10,
+      "rateUsd": 30,
+      "responseHours": 8,
+      "bio": [
+        "Bikash is from Briddim, a Tamang village above Syabrubesi where families take trekkers into their own homes. He carried loads for three seasons before taking the guide course, and he has walked in Langtang every year since, including the hard years after the 2015 earthquake, when he helped carry supplies to villages that were being rebuilt.",
+        "He knows the families who run the homestays on the Tamang Heritage Trail and the lodges in Kyanjin Gompa by name. He is a keen birdwatcher and carries a small pair of binoculars for anybody who wants to look for red pandas and Himalayan monals in the forest below Lama Hotel.",
+        "Langtang is the closest big mountain valley to Kathmandu, and he likes it best for trekkers who have only a week."
+      ],
+      "askMe": ["Red pandas in the Langtang forest", "How the valley was rebuilt after 2015", "Homestay manners: what to bring, what to pay"],
+      "quote": "In a Tamang house, the guest eats first. Come hungry.",
+      "portrait": { "skin": "tan", "hair": "#1a1512", "hairStyle": "side", "headwear": "none", "jacket": "shell", "jacketColor": "#2d6fa3", "accent": "#e8b23a", "scarf": "#c44a6c", "grin": false },
+      "reviews": [
+        { "by": "Jonas W.", "from": "Germany", "date": "2026-10", "trek": "langtang-valley", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 4, "pace": 5, "value": 5 }, "title": "We saw a red panda!", "text": "Bikash heard it before we saw it. He stopped us, pointed, and there it was in the bamboo. The story of the valley after the earthquake, told by someone who carried the rice up, was very moving." },
+        { "by": "Sarah L.", "from": "Canada", "date": "2026-03", "trek": "tamang-heritage-trail", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "The homestays were the highlight", "text": "Every night in a family's house, every night a new meal. Bikash translated everything and never let us feel like tourists. Gatlang was a dream." },
+        { "by": "Marco P.", "from": "Italy", "date": "2025-11", "trek": "gosaikunda", "rating": 4, "scores": { "safety": 5, "knowledge": 4, "communication": 3, "pace": 5, "value": 5 }, "title": "Good guide, English is improving", "text": "Bikash is kind and very safe. Sometimes the explanations were short because of the language, but he always found a way, often with drawings in my notebook. The frozen lake at Gosaikunda was magic.", "reply": "Grazie Marco. I am taking more English classes this winter, and my drawings are getting better too." }
+      ]
+    },
+    {
+      "slug": "kamala-rai",
+      "name": "Kamala Rai",
+      "nameNe": "कमला राई",
+      "pronoun": "she",
+      "tagline": "Slow, kind and very careful. The guide families ask for by name.",
+      "home": "Okhaldhunga",
+      "base": "Kathmandu",
+      "community": "Rai",
+      "since": 2017,
+      "porterYears": 0,
+      "treksLed": 48,
+      "highest": "kala-patthar",
+      "languages": [
+        { "name": "Bantawa (Rai)", "level": "native" },
+        { "name": "Nepali", "level": "fluent" },
+        { "name": "English", "level": "fluent" },
+        { "name": "Hindi", "level": "good" }
+      ],
+      "regions": ["everest", "kathmandu", "langtang"],
+      "treks": ["everest-view-trek", "pikey-peak", "everest-base-camp", "chisapani-nagarkot", "helambu"],
+      "specialties": ["Families with children", "Older trekkers", "Slow pace", "First aid"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2017 },
+        { "name": "Wilderness First Aid, 5-day course", "by": "KEEP (Kathmandu Environmental Education Project)", "year": 2026 },
+        { "name": "Paediatric first aid", "by": "A Kathmandu hospital training course", "year": 2023 }
+      ],
+      "groupMax": 6,
+      "rateUsd": 30,
+      "responseHours": 5,
+      "bio": [
+        "Kamala grew up in the hills of Okhaldhunga, south of the Everest region, and worked as a teacher before she became a guide. She still thinks like one: she explains the plan for each day at breakfast, checks everybody's water and feet at lunch, and keeps a notebook of how each person is feeling.",
+        "Most of the families who walk with her have children between eight and fifteen, or grandparents along. She plans short days, long lunches and a spare day, and she carries a small first-aid kit she has built over the years.",
+        "Her favourite trek is Pikey Peak, a quiet ridge with one of the widest views of Everest, and almost no crowds."
+      ],
+      "askMe": ["Trekking with children: how far, how high", "Pikey Peak, the Everest view nobody knows about", "Rai festivals in the hills"],
+      "quote": "Children walk further than parents think, if lunch is long enough.",
+      "portrait": { "skin": "medium", "hair": "#16110f", "hairStyle": "bun", "headwear": "none", "jacket": "shell", "jacketColor": "#7b4f9e", "accent": "#f2c230", "scarf": "#e0a830", "earrings": true, "grin": true },
+      "reviews": [
+        { "by": "The Andersen family", "from": "Denmark", "date": "2026-10", "trek": "everest-view-trek", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "Our children (9 and 12) adored her", "text": "Kamala had games for every uphill and stories for every rest stop. She noticed our son was cold before we did. When the kids saw Everest from the Hotel Everest View terrace, she was as happy as they were." },
+        { "by": "Robert and Ann G.", "from": "United Kingdom", "date": "2026-04", "trek": "pikey-peak", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "Perfect for two people in their seventies", "text": "We wanted a real trek but not a race. Kamala planned short days and never made us feel slow. The sunrise from Pikey Peak, with Everest in the middle of it, is the best thing we have seen in Nepal." },
+        { "by": "Ishaan V.", "from": "India", "date": "2026-02", "trek": "chisapani-nagarkot", "rating": 5, "scores": { "safety": 5, "knowledge": 4, "communication": 5, "pace": 5, "value": 5 }, "title": "Great weekend from Kathmandu", "text": "Two days, easy walking, and she taught my daughter the names of all the birds. Very professional." },
+        { "by": "Felipe A.", "from": "Chile", "date": "2025-11", "trek": "everest-base-camp", "rating": 4, "scores": { "safety": 5, "knowledge": 4, "communication": 5, "pace": 4, "value": 4 }, "title": "Very safe, slower than I wanted", "text": "Kamala is excellent. I am a fast walker and she kept the whole group at the pace of the slowest, which was right, but I was impatient. Her first aid saved my friend's blisters." }
+      ]
+    },
+    {
+      "slug": "dil-bahadur-pun",
+      "name": "Dil Bahadur Pun",
+      "nameNe": "दिल बहादुर पुन",
+      "pronoun": "he",
+      "tagline": "Eighteen years on the Annapurna Circuit and the hard camping routes around Dhaulagiri.",
+      "home": "Shikha, Myagdi",
+      "homePlace": "shikha",
+      "base": "Pokhara",
+      "community": "Magar",
+      "since": 2008,
+      "porterYears": 5,
+      "treksLed": 142,
+      "highest": "thorong-la",
+      "languages": [
+        { "name": "Magar", "level": "native" },
+        { "name": "Nepali", "level": "fluent" },
+        { "name": "English", "level": "good" },
+        { "name": "Japanese", "level": "basic" }
+      ],
+      "regions": ["annapurna"],
+      "treks": ["annapurna-circuit", "tilicho-lake", "dhaulagiri-circuit", "nar-phu-valley", "khopra-ridge"],
+      "specialties": ["Long circuits", "Camping treks", "High passes", "Snow and route finding"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2008 },
+        { "name": "Advanced Wilderness First Aid", "by": "Himalayan Rescue Association", "year": 2024 },
+        { "name": "Mountain rescue and rope work", "by": "A Nepal Mountaineering Association course", "year": 2013 }
+      ],
+      "groupMax": 10,
+      "rateUsd": 38,
+      "responseHours": 12,
+      "bio": [
+        "Dil Bahadur is from Shikha, a Magar village on the old trail between Tatopani and Ghorepani. He carried loads for five seasons, mostly for camping groups on the Dhaulagiri Circuit, before he became a guide in 2008. He has crossed the Thorong La more than a hundred times.",
+        "He is the guide to ask for a long or remote trek: the Dhaulagiri Circuit with its glacier crossing and two high passes, Nar Phu, or the Circuit with a side trip to Tilicho Lake. He reads snow and weather well and is calm when plans have to change.",
+        "He worked for several seasons with Japanese groups and still counts to a hundred in Japanese to keep tired trekkers going up the last switchbacks."
+      ],
+      "askMe": ["When the Thorong La is open, and when to wait", "What the Dhaulagiri Circuit is really like", "The new jeep roads and how to avoid them on foot"],
+      "quote": "Go slowly in the morning and you will arrive in the afternoon. Go fast and you may not arrive.",
+      "portrait": { "skin": "tan", "hair": "#2a2522", "hairStyle": "cropped", "headwear": "topi", "hatColor": "#7a2e3a", "hatAccent": "#f1d08a", "jacket": "shell", "jacketColor": "#3f7d4f", "accent": "#e8b23a", "grey": "#9a9590", "moustache": true, "lines": true, "squint": true },
+      "reviews": [
+        { "by": "Kenji N.", "from": "Japan", "date": "2026-10", "trek": "annapurna-circuit", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 4, "pace": 5, "value": 5 }, "title": "The best guide for Thorong La", "text": "Dil-san started us at four in the morning from High Camp and we were on the pass before the wind. He counted in Japanese on the steepest part. Very experienced, very calm." },
+        { "by": "Rachel F.", "from": "Ireland", "date": "2026-05", "trek": "dhaulagiri-circuit", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 4 }, "title": "A serious trek with a serious guide", "text": "We camped for two weeks and crossed French Pass in fresh snow. Dil Bahadur found the route when the markers were buried, kept the crew happy and the tea hot. I would not do this route with anybody else." },
+        { "by": "Ben H.", "from": "United States", "date": "2025-10", "trek": "tilicho-lake", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 4, "pace": 5, "value": 5 }, "title": "Tilicho was unreal", "text": "He knew the landslide section above Tilicho Base Camp well and took us across early before the sun loosened the rocks. Great stories about the old days on the Circuit before the road." },
+        { "by": "Sophie M.", "from": "France", "date": "2025-04", "trek": "nar-phu-valley", "rating": 4, "scores": { "safety": 5, "knowledge": 5, "communication": 3, "pace": 5, "value": 4 }, "title": "Amazing valley, few words", "text": "Dil Bahadur is a man of few words in English, but very competent. Nar Phu felt like the end of the world, and he knew everybody in Phu village." },
+        { "by": "Oliver J.", "from": "New Zealand", "date": "2025-03", "trek": "khopra-ridge", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 4, "pace": 5, "value": 5 }, "title": "Went off the main trail with him", "text": "He took us through his home village on the way down. His wife's millet bread is famous for good reason." }
+      ]
+    },
+    {
+      "slug": "ramesh-sherchan",
+      "name": "Ramesh Sherchan",
+      "nameNe": "रमेश शेरचन",
+      "pronoun": "he",
+      "tagline": "A Thakali guide for Mustang, its walled city and its cave monasteries.",
+      "home": "Marpha, Mustang",
+      "homePlace": "marpha",
+      "base": "Jomsom and Pokhara",
+      "community": "Thakali",
+      "since": 2012,
+      "porterYears": 2,
+      "treksLed": 83,
+      "highest": "thorong-la",
+      "languages": [
+        { "name": "Thakali", "level": "native" },
+        { "name": "Nepali", "level": "fluent" },
+        { "name": "English", "level": "fluent" },
+        { "name": "Tibetan", "level": "conversational" }
+      ],
+      "regions": ["mustang", "annapurna"],
+      "treks": ["upper-mustang", "jomsom-muktinath", "annapurna-circuit"],
+      "specialties": ["Restricted areas", "Tibetan Buddhist culture", "Photography", "Walk and jeep itineraries"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2012 },
+        { "name": "Wilderness First Aid", "by": "KEEP (Kathmandu Environmental Education Project)", "year": 2025 }
+      ],
+      "groupMax": 8,
+      "rateUsd": 40,
+      "responseHours": 10,
+      "bio": [
+        "Ramesh is from Marpha, the whitewashed Thakali village of apple orchards in the Kali Gandaki valley. His family has run an inn on the old salt-trading route for three generations, and he grew up hearing traders speak Tibetan at the kitchen fire.",
+        "He specialises in Upper Mustang, the old kingdom of Lo, where a special permit and a registered agency are required. He knows the monasteries of Lo Manthang, the painted caves near Chhoser and the families who keep them, and he plans each day so you reach the best viewpoint in the softest light.",
+        "He is a keen photographer and is happy to stop for the picture. In autumn he will make sure you taste Marpha's apple brandy, in moderation."
+      ],
+      "askMe": ["The Tiji festival in Lo Manthang", "Getting the Upper Mustang permit", "Thakali dal bhat, the best in Nepal"],
+      "quote": "In Mustang the wind is a clock. Walk in the morning, rest in the afternoon.",
+      "portrait": { "skin": "light", "hair": "#1d1816", "hairStyle": "short", "headwear": "cap", "hatColor": "#b5652a", "hatAccent": "#f6f1e6", "jacket": "down", "jacketColor": "#2f4f6f", "accent": "#e8b23a", "sunglasses": true, "grin": true },
+      "reviews": [
+        { "by": "Elena G.", "from": "Spain", "date": "2026-09", "trek": "upper-mustang", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 4 }, "title": "He opened every door in Lo Manthang", "text": "Literally. The monk with the key to the Thubchen monastery was his friend. Ramesh knows the history of every wall. The best guide I have had anywhere in the world." },
+        { "by": "Mark T.", "from": "United States", "date": "2026-05", "trek": "upper-mustang", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "We were there for Tiji", "text": "Ramesh planned our dates around the festival and found us a lodge inside the walls. He photographs as well as he guides, and helped me with my camera settings in the cliffs." },
+        { "by": "Anna K.", "from": "Poland", "date": "2025-10", "trek": "jomsom-muktinath", "rating": 4, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 4, "value": 4 }, "title": "Lovely week, windy afternoons", "text": "The wind in the afternoon is crazy, as he warned us. Walking in the morning was the right call. Marpha is beautiful and his family's apple pie is excellent." }
+      ]
+    },
+    {
+      "slug": "anjali-shrestha",
+      "name": "Anjali Shrestha",
+      "nameNe": "अञ्जली श्रेष्ठ",
+      "pronoun": "she",
+      "tagline": "Short treks from Kathmandu, Newar food and the hills above the valley.",
+      "home": "Bhaktapur",
+      "base": "Kathmandu",
+      "community": "Newar",
+      "since": 2019,
+      "porterYears": 0,
+      "treksLed": 39,
+      "highest": "kyanjin-ri",
+      "languages": [
+        { "name": "Newar (Nepal Bhasa)", "level": "native" },
+        { "name": "Nepali", "level": "fluent" },
+        { "name": "English", "level": "fluent" },
+        { "name": "Spanish", "level": "good" }
+      ],
+      "regions": ["kathmandu", "langtang", "gaurishankar"],
+      "treks": ["chisapani-nagarkot", "nagarkot-dhulikhel-namobuddha", "helambu", "langtang-valley", "kalinchowk", "ama-yangri"],
+      "specialties": ["Short treks", "Food and culture", "Photography", "Solo women travellers"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2019 },
+        { "name": "Wilderness First Aid", "by": "KEEP (Kathmandu Environmental Education Project)", "year": 2025 },
+        { "name": "Degree in tourism management", "by": "A Kathmandu college", "year": 2018 }
+      ],
+      "groupMax": 8,
+      "rateUsd": 28,
+      "responseHours": 2,
+      "bio": [
+        "Anjali grew up in Bhaktapur, the old Newar city east of Kathmandu, in a family of potters. She studied tourism in Kathmandu, spent a year in South America, and came home to guide the treks that start on the edge of the valley.",
+        "She is the guide for trekkers with a few days, not a few weeks: the hills from Chisapani to Nagarkot, the Buddhist monastery at Namobuddha, Helambu's Sherpa villages, or a week in Langtang. She plans the walks around food, from Newar feasts in Bhaktapur to fresh yak cheese in Kyanjin Gompa.",
+        "She answers messages fast, and she is often the first guide women travelling alone message on TrekkSewa."
+      ],
+      "askMe": ["What to eat in Bhaktapur", "A trek for your last three days in Nepal", "Spanish? Claro."],
+      "quote": "Kathmandu's best view is two days' walk from your hotel.",
+      "portrait": { "skin": "light", "hair": "#241a16", "hairStyle": "long", "headwear": "none", "jacket": "fleece", "jacketColor": "#d9822b", "accent": "#2f6f8f", "earrings": true, "grin": true },
+      "reviews": [
+        { "by": "Lucía R.", "from": "Argentina", "date": "2026-11", "trek": "nagarkot-dhulikhel-namobuddha", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "Tres días perfectos", "text": "Anjali speaks very good Spanish and knows every temple, every tea shop and every shortcut. The monks chanting at Namobuddha at dawn was unforgettable." },
+        { "by": "Grace C.", "from": "Singapore", "date": "2026-03", "trek": "helambu", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "Great for a solo woman", "text": "I wanted a quiet trek alone and felt completely safe. Anjali is funny, organised and replies to messages in minutes. The rhododendrons in Helambu in March!" },
+        { "by": "Peter S.", "from": "Austria", "date": "2025-12", "trek": "langtang-valley", "rating": 4, "scores": { "safety": 5, "knowledge": 4, "communication": 5, "pace": 5, "value": 5 }, "title": "Good guide, newer to the high mountains", "text": "Anjali was very well prepared and great company. On the climb to Kyanjin Ri she was a little less sure of the route than the older guides we met, but she asked and we were fine. Recommended for a first trek." }
+      ]
+    },
+    {
+      "slug": "hari-prasad-adhikari",
+      "name": "Hari Prasad Adhikari",
+      "nameNe": "हरि प्रसाद अधिकारी",
+      "pronoun": "he",
+      "tagline": "Twenty-two years of remote treks: Manaslu, Tsum and Kanchenjunga.",
+      "home": "Arughat, Gorkha",
+      "homePlace": "arughat",
+      "base": "Kathmandu",
+      "community": "Brahmin",
+      "since": 2004,
+      "porterYears": 3,
+      "treksLed": 168,
+      "highest": "pangpema",
+      "languages": [
+        { "name": "Nepali", "level": "native" },
+        { "name": "English", "level": "fluent" },
+        { "name": "German", "level": "good" },
+        { "name": "Hindi", "level": "fluent" }
+      ],
+      "regions": ["manaslu", "eastern"],
+      "treks": ["manaslu-circuit", "tsum-valley", "kanchenjunga-base-camp", "makalu-base-camp"],
+      "specialties": ["Restricted areas", "Remote and camping treks", "Long expeditions", "Groups of friends"],
+      "credentials": [
+        { "name": "Trekking guide licence", "by": "Nepal Academy of Tourism and Hotel Management course", "year": 2004 },
+        { "name": "Advanced Wilderness First Aid", "by": "Himalayan Rescue Association", "year": 2025 },
+        { "name": "Trekking guide trainer", "by": "Teaches on guide refresher courses", "year": 2019 }
+      ],
+      "groupMax": 12,
+      "rateUsd": 45,
+      "responseHours": 12,
+      "bio": [
+        "Hari is from Arughat in Gorkha, where the Manaslu Circuit begins. He walked the route as a porter before it was even open to independent groups, and has guided it more than sixty times since. He was one of the first guides to take trekkers into the Tsum Valley when it opened in 2008.",
+        "He now spends most seasons on the long, remote treks: Kanchenjunga from both sides, Makalu, and Manaslu with Tsum. These need a restricted-area permit, a registered agency and careful logistics, and Hari has run them for twenty years. He also teaches on refresher courses for younger guides.",
+        "He is steady, precise and good with groups. He speaks German well after many seasons with German and Swiss groups."
+      ],
+      "askMe": ["Manaslu or Annapurna: which circuit for you", "Kanchenjunga north or south side first", "Permits and paperwork for restricted areas"],
+      "quote": "The remote trails are the old Nepal. They reward patience.",
+      "portrait": { "skin": "medium", "hair": "#2a2522", "hairStyle": "cropped", "headwear": "beanie", "hatColor": "#3a448d", "hatAccent": "#e5e7f7", "jacket": "down", "jacketColor": "#5661b8", "accent": "#f2c230", "grey": "#a8a29c", "moustache": true, "lines": true, "flags": true },
+      "reviews": [
+        { "by": "Thomas B.", "from": "Switzerland", "date": "2026-10", "trek": "manaslu-circuit", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "Ein hervorragender Bergführer", "text": "Hari organised the permits, the lodges and the jeep perfectly. On the Larkya La he was patient with the slowest of us and firm about the start time. Many stories from twenty years on the trail." },
+        { "by": "Emily W.", "from": "United Kingdom", "date": "2026-04", "trek": "kanchenjunga-base-camp", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 4 }, "title": "Three weeks with a true professional", "text": "Kanchenjunga is a big undertaking and Hari made it feel simple. He watched our acclimatization like a hawk and added a rest day at Khambachen without us asking. Pangpema at dawn was the high point of my life." },
+        { "by": "Raj and Meera P.", "from": "India", "date": "2025-10", "trek": "tsum-valley", "rating": 5, "scores": { "safety": 5, "knowledge": 5, "communication": 5, "pace": 5, "value": 5 }, "title": "A hidden valley, a wonderful guide", "text": "Mu Gompa and the nunneries of Tsum felt like another century. Hari knew the history and the people, and the logistics were faultless." },
+        { "by": "Chris D.", "from": "United States", "date": "2025-04", "trek": "makalu-base-camp", "rating": 4, "scores": { "safety": 5, "knowledge": 5, "communication": 4, "pace": 4, "value": 4 }, "title": "Tough trek, safe hands", "text": "Makalu is rough, and the camping crew was great. Hari is very experienced. My only note: the itinerary was conservative and we had a spare day at the end. In hindsight, better than the other way round." }
+      ]
+    }
+  ]
+}

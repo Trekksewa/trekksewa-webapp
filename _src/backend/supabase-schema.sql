@@ -121,6 +121,43 @@ create policy "public can send a kit list" on public.gear_orders
 
 create index if not exists gear_orders_status_idx on public.gear_orders (status, created_at desc);
 
+-- ------------------------------------------------------------------ guide booking requests
+
+create table if not exists public.guide_bookings (
+  id           uuid primary key default gen_random_uuid(),
+  created_at   timestamptz not null default now(),
+  guide_slug   text not null check (guide_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  guide_name   text not null check (char_length(guide_name) <= 120),
+  trek_slug    text check (trek_slug is null or trek_slug = '' or trek_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  trek_name    text check (trek_name is null or char_length(trek_name) <= 160),
+  start_date   text check (start_date is null or start_date = '' or start_date ~ '^\d{4}-\d{2}-\d{2}$'),
+  days         integer not null check (days between 1 and 40),
+  people       integer not null check (people between 1 and 20),
+  estimate     integer check (estimate is null or estimate between 0 and 20000),
+  name         text not null check (char_length(name) between 1 and 120),
+  email        text check (email is null or email = '' or (char_length(email) <= 160 and email like '%_@_%')),
+  whatsapp     text check (whatsapp is null or char_length(whatsapp) <= 40),
+  message      text check (message is null or char_length(message) <= 2000),
+  request_text text check (request_text is null or char_length(request_text) <= 4000),
+  -- set by admins only
+  status       text not null default 'new' check (status in ('new', 'offered', 'confirmed', 'closed')),
+  admin_notes  text,
+  constraint guide_bookings_reachable check (coalesce(email, '') <> '' or coalesce(whatsapp, '') <> '')
+);
+
+comment on table public.guide_bookings is 'Requests to book a guide from a guide profile. A request, never a payment. Holds personal contact details: never readable with the anon key.';
+
+alter table public.guide_bookings enable row level security;
+
+drop policy if exists "public can ask to book a guide" on public.guide_bookings;
+create policy "public can ask to book a guide" on public.guide_bookings
+  for insert to anon, authenticated
+  with check (status = 'new' and admin_notes is null);
+
+-- No select, update or delete policy: the anon key can write a new row and nothing else.
+
+create index if not exists guide_bookings_status_idx on public.guide_bookings (status, created_at desc);
+
 -- ------------------------------------------------------------------ partners (published profiles)
 
 create table if not exists public.partners (

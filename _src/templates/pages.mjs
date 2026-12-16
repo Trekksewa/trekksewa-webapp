@@ -10,6 +10,7 @@ import { planPage, plannerRedirectPage } from './plan.mjs';
 import { aboutPage, supportPage, privacyPage, termsPage, creditsPage, savedPage, offlinePage, notFoundPage, journalIndexPage, articlePage } from './site.mjs';
 import { servicesHubPage, guidesPage, portersPage, agenciesPage, gearPage, partnersPage } from './services.mjs';
 import { shopPage } from './shop.mjs';
+import { GUIDES_PATH, guidePath, guidesIndexPage, guidePage } from './guides.mjs';
 import { regionsIndexPage, regionPage, placesIndexPage, placePage, permitsPage } from './explore.mjs';
 
 export function allPages(shared) {
@@ -26,6 +27,10 @@ export function allPages(shared) {
   for (const p of shared.content.places) add(`places/${p.slug}/`, (ctx) => placePage(ctx, p));
   add('permits/', permitsPage);
   add('conditions/', conditionsPage);
+  if (shared.content.guides?.length) {
+    add(GUIDES_PATH, guidesIndexPage);
+    for (const g of shared.content.guides) add(guidePath(g), (ctx) => guidePage(ctx, g));
+  }
   add('services/', servicesHubPage);
   add('services/guides/', guidesPage);
   add('services/porters/', portersPage);

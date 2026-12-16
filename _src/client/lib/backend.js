@@ -177,3 +177,51 @@ export async function submitGearOrder(order) {
   }
   return { ok: false, mode: 'preview', message: 'Requests are not switched on yet.' };
 }
+
+// ------------------------------------------------------------------ asking to book a guide
+
+const bookingText = (b) =>
+  [
+    `Guide request from TrekkSewa: ${b.guide_name}`,
+    `Name: ${b.name}`,
+    b.email ? `Email: ${b.email}` : '',
+    b.whatsapp ? `WhatsApp/phone: ${b.whatsapp}` : '',
+    '',
+    `Guide: ${b.guide_name} (${b.guide_slug})`,
+    `Trek: ${b.trek_name || 'Not sure yet'}`,
+    `Start: ${b.start_date || 'Flexible'}`,
+    `Days with the guide: ${b.days}`,
+    `People: ${b.people}`,
+    b.estimate ? `Guide's fee at the listed rate: about USD ${b.estimate}, before the tip` : '',
+    b.message ? `\nNote: ${b.message}` : '',
+  ]
+    .filter((line, i, all) => line !== '' || (i > 0 && all[i - 1] !== ''))
+    .join('\n');
+
+/**
+ * Ask to book a guide: a request, never a payment. To the database when one is configured,
+ * else through TrekkSewa's WhatsApp number or email address with the request written out.
+ * Returns { ok: true, via } | { ok: false, mode, message, text }.
+ */
+export async function submitGuideBooking(booking) {
+  const channel = requestChannel();
+  const text = bookingText(booking);
+  if (channel.kind === 'database') {
+    try {
+      const res = await fetch(endpoint('guide_bookings'), { method: 'POST', headers: headers({ Prefer: 'return=minimal' }), body: JSON.stringify({ ...booking, request_text: text }) });
+      if (res.ok) return { ok: true, via: 'database' };
+      return { ok: false, mode: 'error', message: `The server answered ${res.status}. Please try again in a moment.` };
+    } catch {
+      return { ok: false, mode: 'error', message: 'No connection. Please try again when you have signal.' };
+    }
+  }
+  if (channel.kind === 'whatsapp') {
+    window.open(`https://wa.me/${channel.to}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    return { ok: true, via: 'whatsapp' };
+  }
+  if (channel.kind === 'email') {
+    location.href = `mailto:${channel.to}?subject=${encodeURIComponent(`Guide request: ${booking.guide_name}, ${booking.start_date || 'dates flexible'}`)}&body=${encodeURIComponent(text)}`;
+    return { ok: true, via: 'email' };
+  }
+  return { ok: false, mode: 'preview', message: 'Requests are not switched on yet.', text };
+}

@@ -220,6 +220,37 @@ cheapest alternative to the dearest. A trek that starts from the city has no ent
 - Every banner is labelled "Ad" and its link carries `rel="sponsored"`. Advertisers never change
   which treks the finder suggests, and ads never appear among its results.
 
+## Guide profiles: `guides.json`
+
+One file holds every guide shown at `/guides/`, on the home page and on the trek pages they lead.
+
+- `sample` — `true` while the profiles are examples. Every guide page then says so, carries
+  `noindex`, stays out of the sitemap, and marks each credential "Not checked". Set it to
+  `false` only when every profile is a real guide whose licence, first-aid certificate and
+  insurance TrekkSewa has checked, and every review comes from a trekker who booked.
+- `asOf` — a month (`"2026-12"`). Years of guiding are counted to it, so a rebuild gives the
+  same page; move it forward when the profiles are reviewed.
+- `scores` — the sub-ratings a reviewer gives (`id`, `label`).
+- `rateIncludes`, `rateExcludes` — shown next to every day rate.
+
+Each guide: `slug`, `name`, `nameNe` (Devanagari), `pronoun` (`she` / `he` / `they`), `tagline`,
+`home` and `homePlace` (a place slug, optional), `base`, `community`, `since` (year), `porterYears`,
+`treksLed`, `highest` (a place slug), `languages` (`name`, `level`: native, fluent, good,
+conversational, basic), `regions`, `treks` (slugs; the first is their signature trek),
+`specialties`, `credentials` (`name`, `by`, `year`), `groupMax`, `rateUsd` (a day), `responseHours`,
+`bio` (paragraphs), `askMe`, `quote`, `portrait` and `reviews`.
+
+`portrait` describes the illustrated face drawn by `lib/guideart.mjs`: `skin` (light, medium, tan,
+deep), `hair` (a colour), `hairStyle` (short, side, cropped, long, braid, bun, ponytail),
+`headwear` (none, beanie, cap, sunhat, topi), `hatColor`, `hatAccent`, `jacket` (down, fleece,
+shell), `jacketColor`, `accent`, and true/false touches: `sunglasses`, `flags`, `grin`, `squint`,
+`earrings`, `moustache`, `lines`, `scarf` (a colour), `grey` (a colour for grey temples).
+
+Each review: `by` ("Hannah M."), `from` (country), `date` (`"2026-10"`), `trek` (one the guide
+leads), `rating` (1–5 whole stars), `scores` (1–5 for each sub-rating), `title`, `text`, and an
+optional `reply` from the guide. The average, the count and the bars are worked out from the
+reviews at build time (`lib/guides.mjs`), never typed in.
+
 ## Generated from OpenStreetMap: `osm-*.json`
 
 Written by the scripts in `scripts/osm/` (see the README). **Do not edit them by hand**: the

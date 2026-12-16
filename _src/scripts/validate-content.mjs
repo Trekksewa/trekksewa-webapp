@@ -380,6 +380,58 @@ if (existsSync(adsFile)) {
   for (const id of ids) if (!(id in (doc.slots || {}))) warn('ads.json', `${id}: not listed; add it as null so the place is easy to find`);
 }
 
+// ---------- guide profiles ----------
+// Ratings are counted from the reviews at build time, so here every review needs a whole-star
+// rating and a trek the guide actually leads. While "sample" is true the pages say so.
+const guidesFile = join(root, 'guides.json');
+if (existsSync(guidesFile)) {
+  const doc = readJson(guidesFile) || {};
+  const f = 'guides.json';
+  const LEVEL_IDS = ['native', 'fluent', 'good', 'conversational', 'basic'];
+  const PORTRAIT = { skin: ['light', 'medium', 'tan', 'deep'], hairStyle: ['short', 'side', 'cropped', 'long', 'braid', 'bun', 'ponytail'], headwear: ['none', 'beanie', 'cap', 'sunhat', 'topi'], jacket: ['down', 'fleece', 'shell'] };
+  const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const scoreIds = (doc.scores || []).map((s) => s.id);
+  if (!MONTH.test(doc.asOf || '')) err(f, '"asOf" must be a month like "2026-12" (years of guiding are counted to it)');
+  if (doc.sample && !isStr(doc.sampleNote)) err(f, 'sample profiles need a "sampleNote" that says so');
+  if (!scoreIds.length) err(f, 'needs "scores": the sub-ratings reviewers give');
+  for (const k of ['intro', 'rateIncludes', 'rateExcludes']) if (!isStr(doc[k])) err(f, `needs "${k}"`);
+  const seen = new Set();
+  for (const g of doc.guides || []) {
+    const e = (m) => err(f, `${g.slug || '?'}: ${m}`);
+    if (!SLUG.test(g.slug || '')) e('slug must be lower-case words joined by hyphens');
+    if (seen.has(g.slug)) e('slug is used twice');
+    seen.add(g.slug);
+    for (const k of ['name', 'tagline', 'home', 'base', 'community', 'quote']) if (!isStr(g[k])) e(`needs "${k}"`);
+    if (g.nameNe && !DEVANAGARI.test(g.nameNe)) e('"nameNe" should be in Devanagari');
+    if (!['she', 'he', 'they'].includes(g.pronoun)) e('"pronoun" must be she, he or they');
+    if (!isInt(g.since) || g.since < 1970 || g.since > Number(String(doc.asOf).slice(0, 4))) e('"since" must be the year they started guiding, not after "asOf"');
+    if (!isInt(g.treksLed) || g.treksLed < 0) e('"treksLed" must be a whole number');
+    if (!isInt(g.groupMax) || g.groupMax < 1 || g.groupMax > 20) e('"groupMax" must be 1–20');
+    if (!isNum(g.rateUsd) || g.rateUsd < 10 || g.rateUsd > 200) e('"rateUsd" must be a day rate in US dollars, 10–200');
+    if (!isNum(g.responseHours) || g.responseHours <= 0) e('"responseHours" must be a number of hours');
+    if (g.homePlace && !places.has(g.homePlace)) e(`home place "${g.homePlace}" is not a place`);
+    if (!places.has(g.highest)) e(`highest point "${g.highest}" is not a place`);
+    if (!Array.isArray(g.bio) || !g.bio.length || !g.bio.every(isStr)) e('"bio" must be a list of paragraphs');
+    if (!Array.isArray(g.languages) || !g.languages.length) e('needs "languages"');
+    for (const l of g.languages || []) if (!isStr(l.name) || !LEVEL_IDS.includes(l.level)) e(`language ${l.name}: level must be one of ${LEVEL_IDS.join(', ')}`);
+    if (!g.regions?.length) e('needs at least one region');
+    for (const r of g.regions || []) if (!regionSlugs.has(r)) e(`region "${r}" does not exist`);
+    if (!g.treks?.length) e('needs at least one trek');
+    for (const t of g.treks || []) if (!trekSlugs.has(t)) e(`trek "${t}" does not exist`);
+    for (const c of g.credentials || []) if (!isStr(c.name) || !isStr(c.by) || !isInt(c.year)) e('each credential needs a name, who gave it and the year');
+    for (const [k, allowed] of Object.entries(PORTRAIT)) if (g.portrait?.[k] !== undefined && !allowed.includes(g.portrait[k])) e(`portrait ${k} must be one of ${allowed.join(', ')}`);
+    if (!g.reviews?.length) warn(f, `${g.slug}: no reviews yet, so no rating is shown`);
+    for (const [i, r] of (g.reviews || []).entries()) {
+      const re = (m) => e(`review ${i + 1}: ${m}`);
+      if (!isInt(r.rating) || r.rating < 1 || r.rating > 5) re('rating must be 1–5 whole stars');
+      if (!g.treks?.includes(r.trek)) re(`trek "${r.trek}" is not one the guide leads`);
+      if (!MONTH.test(r.date || '') || r.date > doc.asOf) re('date must be a month like "2026-04", not after "asOf"');
+      for (const k of ['by', 'from', 'title', 'text']) if (!isStr(r[k])) re(`needs "${k}"`);
+      for (const [k, v] of Object.entries(r.scores || {})) if (!scoreIds.includes(k) || !isInt(v) || v < 1 || v > 5) re(`score "${k}" must be one of ${scoreIds.join(', ')}, 1–5`);
+    }
+  }
+}
+
 // ---------- report ----------
 const shown = problems.filter((p) => !only || p.file.includes(only));
 const errors = shown.filter((p) => p.level === 'error');

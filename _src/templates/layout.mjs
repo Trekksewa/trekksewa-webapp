@@ -8,7 +8,8 @@ import { logoMark, ridgeStrip } from '../lib/landscape.mjs';
 export const NAV = [
   { href: 'treks/', label: 'Treks', section: 'treks', icon: 'mountain-snow' },
   { href: 'shop/', label: 'Shop', section: 'shop', icon: 'shopping-bag' },
-  { href: 'services/', label: 'Guides & porters', section: 'services', icon: 'handshake' },
+  { href: 'guides/', label: 'Guides', section: 'guides', icon: 'user-round-check' },
+  { href: 'services/', label: 'Porters & companies', section: 'services', icon: 'handshake' },
   { href: 'safety/', label: 'Safety', section: 'safety', icon: 'heart-pulse' },
   { href: 'support/', label: 'Help', section: 'about', icon: 'life-buoy' },
 ];
@@ -26,7 +27,8 @@ export const MORE = [
 ];
 
 export const SERVICES = [
-  { href: 'services/guides/', label: 'Guides', desc: 'Licensed trekking guides who know the route', icon: 'signpost' },
+  { href: 'guides/', label: 'Meet the guides', desc: 'Profiles, reviews and day rates; ask to book', icon: 'user-round-check' },
+  { href: 'services/guides/', label: 'Choosing a guide', desc: 'Licences, rates and what to agree first', icon: 'signpost' },
   { href: 'services/porters/', label: 'Porters', desc: 'Fairly paid, insured and properly equipped', icon: 'backpack' },
   { href: 'services/agencies/', label: 'Agencies', desc: 'Registered companies for permits and logistics', icon: 'building-2' },
   { href: 'gear/', label: 'Gear', desc: 'Rent or buy trekking equipment in Nepal', icon: 'store' },
@@ -63,7 +65,8 @@ const FOOTER = [
   {
     title: 'Services',
     links: [
-      ['services/guides/', 'Guides'],
+      ['guides/', 'Meet the guides'],
+      ['services/guides/', 'Choosing a guide'],
       ['services/porters/', 'Porters'],
       ['services/agencies/', 'Agencies'],
       ['gear/', 'Gear marketplace'],

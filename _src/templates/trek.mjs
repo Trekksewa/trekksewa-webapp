@@ -6,6 +6,7 @@ import { DIFFICULTY, STYLE_LABEL, MONTHS, metres, feet, km, hours, daysRange, si
 import { RULES } from '../lib/altitude.mjs';
 import { walkStats, helpOptions } from '../lib/plan.mjs';
 import { exploreFor } from './exploretrek.mjs';
+import { trekGuides } from './guides.mjs';
 import { trekCard, hueClass, grade, monthStrip, monthKey, note, permitCard, regionTag, channelOf, noticesBlock, noticesFor } from './partials.mjs';
 
 const MODE_ICON = { flight: 'plane', bus: 'bus', jeep: 'car', drive: 'car', walk: 'footprints' };
@@ -387,6 +388,7 @@ export function trekPage(ctx, t) {
             </li>`,
           )}
         </ul>
+        ${trekGuides(ctx, t)}
         <div class="cluster" style="--gap:.75rem;margin-top:1.25rem">
           <a class="btn" href="${u(`plan/?trek=${t.slug}`)}">${icon('send', { size: 18 })}${asking ? 'Plan this trek and ask us for help' : 'Plan this trek and ask for a price'}</a>
           <a class="btn btn-secondary" href="${u('services/')}">What each of them does</a>

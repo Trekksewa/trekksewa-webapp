@@ -56,6 +56,7 @@ rebuild in January fixes it.
 | `content/osm-services.json`, `osm-trails.json`, `osm-hubs.json` | Lodges, footpaths and shop counts taken from OpenStreetMap. **Generated: do not edit by hand.** |
 | `content/photos.json`, `static/photos/` | Openly licensed photographs and their credits. |
 | `content/conditions.json`, `seasons.json`, `gear.json`, `packing.json` | Data for the conditions page, gear page and packing tool. |
+| `content/guides.json` | Guide profiles, their reviews and day rates, for `/guides/`, the home page and trek pages. Sample profiles for now: see `content/SCHEMA.md`. |
 | `content/articles/*.md` | Journal articles (Markdown with a short header). |
 | `templates/` | Page templates: plain JavaScript functions that return HTML. |
 | `client/` | Browser JavaScript. `main.js` runs on every page; `pages/*.js` are loaded only where needed. |

@@ -14,6 +14,7 @@ import { layout, makeCtx } from './templates/layout.mjs';
 import { allPages } from './templates/pages.mjs';
 import { exploreData } from './templates/exploretrek.mjs';
 import { buildData } from './lib/data.mjs';
+import { ratingSummary, yearsGuiding } from './lib/guides.mjs';
 import { routeGpx } from './lib/gpx.mjs';
 import { spriteSvg, SPRITE_TOKEN } from './lib/icons.mjs';
 
@@ -56,6 +57,19 @@ content.faq = readJson('faq.json', []);
 content.conditions = readJson('conditions.json', {});
 content.packing = readJson('packing.json', { groups: [] });
 content.notices = readJson('notices.json', []);
+
+// Guide profiles. Each rating is counted from the guide's own reviews (lib/guides.mjs), and
+// slugs are swapped for the treks, regions and places they name.
+content.guidesDoc = readJson('guides.json', { guides: [], scores: [] });
+content.guides = content.guidesDoc.guides.map((g) => ({
+  ...g,
+  rating: ratingSummary(g.reviews, content.guidesDoc.scores.map((s) => s.id)),
+  years: yearsGuiding(g.since, content.guidesDoc.asOf),
+  trekObjs: g.treks.map((s) => content.trekMap.get(s)).filter(Boolean),
+  regionObjs: g.regions.map((s) => content.regionMap.get(s)).filter(Boolean),
+  homeObj: g.homePlace ? content.placeMap.get(g.homePlace) : null,
+  highestObj: content.placeMap.get(g.highest) || null,
+}));
 
 // Journal articles: Markdown files with a small "key: value" header between --- lines.
 content.articles = [];

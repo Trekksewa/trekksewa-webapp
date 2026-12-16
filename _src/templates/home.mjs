@@ -7,6 +7,7 @@ import { trekCard, sectionHead, arrowLink, hueClass, photoFigure } from './parti
 import { trailWalk } from './trailwalk.mjs';
 import { kitMarket } from './kitmarket.mjs';
 import { featuredTrek } from './featuredtrek.mjs';
+import { homeGuides } from './guides.mjs';
 
 /**
  * The film behind the hero. The poster is an ordinary picture, so it is what loads first and
@@ -98,6 +99,7 @@ export function homePage(ctx) {
 ${trailWalk(ctx)}
 ${kitMarket(ctx)}
 ${featuredTrek(ctx)}
+${homeGuides(ctx)}
 <section class="section how" id="after-trail" aria-labelledby="how-title">
   <div class="wrap">
     ${sectionHead({ eyebrow: 'How it works', title: html`<span id="how-title">Three steps from "I would like to" to "I am going"</span>` })}
@@ -226,7 +228,7 @@ ${content.photos.home.length
     <div class="grid grid-4">
       ${[
         ['services/agencies/', 'building-2', 'Trekking companies', 'They arrange everything: guide, porter, permits, transport and beds. The easy way for a first trek, and the law in restricted areas.'],
-        ['services/guides/', 'signpost', 'Guides', 'A licensed guide finds the way, books the beds and watches how you cope with the height. What they cost and what to check.'],
+        ['guides/', 'user-round-check', 'Guides', 'A licensed guide finds the way, books the beds and watches how you cope with the height. Meet them, read their reviews and ask to book.'],
         ['services/porters/', 'backpack', 'Porters', 'A porter carries your main bag, so you walk with a small one. How to hire one fairly, with a proper load, kit and insurance.'],
         ['gear/', 'store', 'Gear', 'What to bring from home, and what to rent or buy for a few dollars a day in Kathmandu and Pokhara.'],
       ].map(
